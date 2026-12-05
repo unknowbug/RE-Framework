@@ -251,8 +251,9 @@ echo x >> ~/.dsh/skills/core-plan/SKILL.md && bash dsh/scripts/selfcheck.sh --on
 |---|---|---|
 | Anchorlaw → RE | `.gitattributes` 里 `*.sh text eol=lf`（Anchorlaw 早已有；RE 缺，导致整树 CRLF） | RE 已补 `.gitattributes` |
 | Anchorlaw → RE | "用自家 auditor 扫自家源码"那段 self-scan 思路 | RE 暂无（`[3]` 只有安装产物对账） |
-| RE → Anchorlaw | 本文件的八段 POSIX 契约 + 7 条踩坑 + 4 条反证用例 | 待 Anchorlaw 落地 |
-| RE → Anchorlaw | **install 侧六步同构 + 4 个额外坑（CLI 缺失 / `'0'` 真值 / dry-run 仍跑门禁 / 符号链接）** | 待 Anchorlaw 落地 |
+| RE → Anchorlaw | 本文件的八段 POSIX 契约 + 7 条踩坑 + 4 条反证用例 | **已落地**：Anchorlaw 0.27.2（`e926061`）新增 `selfcheck.sh` + `install.sh` + `dsh_install_helper.py`，其 SYNC 明记命中四条坑（`DSH_CHECKOUT` 写死 / 安装目录只认 Windows 路径 / `.gitattributes` 只护 `*.sh` / 用户级技能缺失硬判 FAIL）；0.27.3（`9cd253e`）再补 `pick_python()` 解释器自探测 |
+| RE → Anchorlaw | **install 侧六步同构 + 4 个额外坑（CLI 缺失 / `'0'` 真值 / dry-run 仍跑门禁 / 符号链接）** | **已落地**（同上，0.27.2 的 `install.sh` 采用六步顺序与 CLI 缺失时的幂等判定） |
+| Anchorlaw → RE（反向回流） | 同一纪律用于修掉自身 `[NO SCAN]` 假阴性（`scan_directory` 把「有 findings 的文件数」当「扫过几个文件」）；以及 0.28.0 的 staleness fail-closed / optional-import INFO 级差 | RE 已采纳：`core-judge` 审查项 15 + `swe-guide` 级差说明（v2.22.0） |
 | RE → Anchorlaw | `DSH_REQUIRE_USER_SKILLS` / `--only N,N` 两个便利开关 | 建议同名采纳 |
 
 Anchorlaw 侧落地后建议回写四个位置（与 RE 保持一致的习惯）：`dsh/scripts/selfcheck.sh`、`dsh/AGENTS.md` 的八段描述、`CHANGELOG` 一条版本记录、`audit_known_regressions.mjs` 的门禁在场断言。
