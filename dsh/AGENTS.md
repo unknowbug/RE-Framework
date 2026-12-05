@@ -6,7 +6,7 @@
 ## 〇、开始工作前（每个 session 必做）
 
 1. 确认仓库状态：仓库根即框架协议/方法论文档事实源，本目录（`dsh/`）即 DSH 适配事实源——**单一仓库，无第二份框架副本**；`archive/reasonix/` 为只读归档（不再同步）。
-2. 跑自检确认基线全绿：`pwsh dsh/scripts/selfcheck.ps1`（八段：工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 + 工作单/便携索引 fixture 门禁 / 已知回归门禁）。脚本会自动识别宿主布局：源码 checkout 用 `node`，DSH Desktop 的 `resources/app.asar` 用 `ELECTRON_RUN_AS_NODE=1 "<app>.exe"`（普通 Node 的 fs 读不到 asar；布局取自 `DSH_NODE_EXECUTABLE` / `DSH_INSTALL_DIR`）。
+2. 跑自检确认基线全绿：**Linux/macOS 用 `bash dsh/scripts/selfcheck.sh`**（2026-12-05 起的 POSIX 对等实现，八段与 ps1 一一对应、同批脚本同套 fail-closed 契约）；Windows 用 `pwsh dsh/scripts/selfcheck.ps1`。八段：工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 + 工作单/便携索引 fixture 门禁 / 已知回归门禁。脚本会自动识别宿主布局：源码 checkout 用 `node`，DSH Desktop 的 `resources/app.asar` 用 `ELECTRON_RUN_AS_NODE=1 "<app>.exe"`（普通 Node 的 fs 读不到 asar；布局取自 `DSH_NODE_EXECUTABLE` / `DSH_INSTALL_DIR`）。
 3. 若改动涉及技能正文：**直接改本目录 `skills/`**（单一事实源，无上游派生），`tests/test_manifest.py` 守护 manifest 形态。
 
 ## 一、本目录定位（一句话）
@@ -24,8 +24,12 @@
 | `locale/plugin/*.json` | 子路径插件的界面显示文本（`meta.title` / `meta.description`）——0.2.0 起不再读 `<subpath>/package.json` | **事实源**（改这里） |
 | `assets/plugin.svg` | 子路径插件的图标（导出为 `./plugin/icon`） | **事实源**（改这里） |
 | ~~`preset/`~~ | **已于 2026-09-23 删除**——DSH 0.1.7 起 preset 载体换成 bundle patch，该目录**无任何代码读取**（上游原话 "Nothing reads that directory any more"）。旧分支/旧文档若提到它，那是迁移前形态 | —（已不存在） |
+| `scripts/install.sh` | **安装/同步的 POSIX 对等实现**（6 步与 ps1 同构：schema 门禁 → 历史挂载清理 → bundle 校验 → **行/变量门禁（不过则拒绝安装）** → 技能入用户级 + 命名空间内 orphan 清理 → 逐 profile 选中 bundle → 写安装清单 sha256）。支持 `--dry-run` / `--profile NAME`；CLI 不可用而 bundle 已选中时按幂等通过（不假装成功）。布局识别与门禁执行器与 selfcheck 共用 `scripts/_layout.sh` | 维护工具 |
+| `scripts/_layout.sh` | **布局识别 + 门禁执行器（install/selfcheck 共用，单一事实源）**：`re_detect_toolchain`（python/asar/checkout 判定）与 `re_run_gate`（tail 展示 + 参数转发）。2026-12-05 移植的三个坑集中在这里，改一次两侧同时生效 | 维护工具 |
 | `scripts/install.ps1` | 安装/同步到 DSH 运行时（校验 bundle → 跑行门禁 → 技能装用户级 → 逐 profile 选中 bundle）。源码/CLI 宿主走 `dsh plugin --profile <p> add <bundle>`；**Electron-owned `desktop` profile 直接写** `dsh.profile.bundles` + `link:` 依赖 + `node_modules` junction（CLI 按设计拒绝该 profile 名） | 维护工具 |
-| `scripts/selfcheck.ps1` | 八段自检（工具链 / 技能 manifest / **bundle 选中 + 产物对账** / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 + 工作单/便携索引 fixture 门禁 / 已知回归门禁）；按 checkout/asar 布局自动选择 `node` 或 Electron-as-node | 维护工具 |
+| `scripts/selfcheck.ps1` | 八段自检（工具链 / 技能 manifest / **bundle 选中 + 产物对账** / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 + 工作单/便携索引 fixture 门禁 / 已知回归门禁）；按 checkout/asar 布局自动选择 `node` 或 Electron-as-node（Windows 侧） | 维护工具 |
+| `scripts/selfcheck.sh` | **八段自检的 POSIX 对等实现**（Linux/macOS 主力宿主；同样八段、同样的 `DSH_SKIP_*` 缺口开关与 fail-closed 契约；`--only 3,5` 可单段复跑）。与 ps1 的差异只有两处：用户级技能未安装默认 `WARN`（bundle-only 部署合法，`DSH_REQUIRE_USER_SKILLS=1` 升 FAIL）、`DSH_CHECKOUT` 无效只 WARN 而由门禁自行 exit 2 | 维护工具 |
+| `scripts/check_installed.py` | 自检第 [3] 段实现（POSIX 侧）：bundle 是否被某 profile 选中 / 用户级技能 sha256 三态对账（MISSING / DRIFT / ORPHAN，按命名空间限界）/ global 工具组是否已撤销 + home patch row 判定（复用 `patch_layer.py`） | 维护工具 |
 | `scripts/patch_layer.py` | **patch 层原语**（install/selfcheck 共用）：`--has-row` / `--remove-row`，**row 级**、文本级（保留注释/BOM/行尾/同 insert 的兄弟条目）、原子写、只在真删到 row 时备份；home 级 patch 是合法层，**存在 ≠ 违规** | 维护工具 |
 | `scripts/target_modules.py` | **目标模块管理**（spec §5.7）：`derive`（构建文件/hints 推导）/ `verify`（G1-G9）/ `plan`→`apply`（事务 + 回滚）/ `repair`；产出 `target-modules.yaml` + 守卫用 `state.json` + `_migrations/<rev>/` | 维护工具 |
 | `tests/test_manifest.py` | 技能 manifest 校验（DSH 命名 + frontmatter + 技能集 + 交叉引用） | 维护测试 |
@@ -50,11 +54,11 @@
 
 **安装产物具备身份（2026-09-17 起）**：`install.ps1` 生成 `.re-framework-manifest.yaml`（`source_commit` + `bundle_name` + `selected_in_profiles` + 每件 `sha256`），`selfcheck.ps1` 第 3 段据此**内容对账**（MISSING / DRIFT / ORPHAN 三态，非零退出），并**另检 bundle 是否被某 profile 选中**。**计数检查降为二级断言**——只数目录证明不了内容一致，那是与 preset 行门禁同类的"静默变绿"失败模式。同时 `install.ps1` 清理**本框架命名空间内**的上游已删技能（**绝不触碰 `anchor-*` 等其他框架技能**，`~/.dsh/skills` 是多框架共享树）；profile/home patch 只按 row 摘除（`patch_layer.py`：保留注释/BOM/行尾与同 insert 的兄弟条目，**绝不整文件删除**）。
 
-**同步纪律（核心铁律）**：所有修改只改本目录事实源，然后跑 `scripts/install.ps1` 重装——安装产物一律视为可再生，禁止手改。技能正文直接在本目录 `skills/` 改（单一事实源），`tests/test_manifest.py` 守护 manifest 形态与交叉引用。
+**同步纪律（核心铁律）**：所有修改只改本目录事实源，然后重装——**Linux/macOS 跑 `bash dsh/scripts/install.sh`，Windows 跑 `pwsh dsh/scripts/install.ps1`**——安装产物一律视为可再生，禁止手改。技能正文直接在本目录 `skills/` 改（单一事实源），`tests/test_manifest.py` 守护 manifest 形态与交叉引用。
 
 ## 三、维护铁律（对应 ref-maintain，DSH 版）
 
-1. **自检全绿**：任何改动必须 `dsh/scripts/selfcheck.ps1` 全绿（八段：工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 + 工作单/便携索引 fixture 门禁 / 已知回归门禁）。
+1. **自检全绿**：任何改动必须八段全绿——**Linux/macOS 跑 `bash dsh/scripts/selfcheck.sh`，Windows 跑 `pwsh dsh/scripts/selfcheck.ps1`**；两侧是同一批门禁脚本，任一侧缺段即门禁分叉（`tests/audit_known_regressions.mjs` 的 `posix-gate-*` 守卫盯着这一点）。八段：工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 + 工作单/便携索引 fixture 门禁 / 已知回归门禁。
 2. **单一事实源**：`dsh/skills/` 是技能唯一事实源（直接维护；Reasonix 归档 `archive/reasonix/` 不参与同步）。
 3. **新能力必须配验证**：新增技能/工具要能通过自检或实测证明，否则标注 Unverified。
 4. **命名纪律**：DSH 技能名必须 kebab-case（`core-plan` 而非 `core.plan`）；插件工具名 `ref_*`。
@@ -77,4 +81,4 @@
 
 ## 六、会话工作目录说明
 
-DSH 自动加载的是**工作区根的 `AGENTS.md`**（DSH-first 索引，2026-08-21 迁移后：MUST 先读 `dsh/SKILL-MAP.md` 再走标准流程）；`dsh/AGENTS.md`（本文件）只在操作涉及 `dsh/` 目录内文件时按目录加载。**DSH 环境维护本仓库时，以本文件为维护准则**（技能名/部署/触发表一律 kebab 名 DSH 形态；技能正文内的 dot 名是规范引用，按 `SKILL-MAP.md` §一 映射）。推荐：工作目录指向本仓库根（`E:\PYTHON\RE-Framework`）跑 re-framework preset 会话，或直接在本目录内工作以触发本文件加载。
+DSH 自动加载的是**工作区根的 `AGENTS.md`**（DSH-first 索引，2026-08-21 迁移后：MUST 先读 `dsh/SKILL-MAP.md` 再走标准流程）；`dsh/AGENTS.md`（本文件）只在操作涉及 `dsh/` 目录内文件时按目录加载。**DSH 环境维护本仓库时，以本文件为维护准则**（技能名/部署/触发表一律 kebab 名 DSH 形态；技能正文内的 dot 名是规范引用，按 `SKILL-MAP.md` §一 映射）。推荐：工作目录指向本仓库根（本机 Linux 主力路径形如 `/home/<user>/work/py/RE-Framework`）跑 re-framework preset 会话，或直接在本目录内工作以触发本文件加载。

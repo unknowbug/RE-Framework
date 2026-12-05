@@ -1,0 +1,18 @@
+# 行尾纪律（2026-12-05 补充，源起见 dsh/SELFCHECK-POSIX.md §四·坑 7）
+#
+# 背景：本仓库此前没有 .gitattributes，Windows 侧回写把 7 个文件整体转成 CRLF
+# （git diff 1662 增 / 1662 删，--ignore-cr-at-eol 后归零）。对 shell 门禁这不是
+# 排版问题而是致命问题：CRLF 的 .sh 在 Linux 上直接 "bad interpreter: ^M"。
+#
+# 守护脚本一律 LF；PowerShell 脚本留给 Windows 用 CRLF；文档/配置保持可 diff。
+
+* text=auto
+
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.ps1 text eol=crlf
+*.md text
+*.yml text
+*.yaml text
+*.json text

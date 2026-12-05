@@ -1,7 +1,7 @@
 # RE-Framework v2
 
 > **逆向工程 + 编程的通用工程方法论框架**，DeepSeek Harness（DSH）是唯一维护宿主。
-> 验证语义引用 [Anchorlaw Protocol v0.27.1](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
+> 验证语义引用 [Anchorlaw Protocol v0.28.0](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
 
 RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"固化成可执行流程：先读知识库 → 架构设计 → 勘探 → 分析 → 验证 → 独立审查 → 人类确认 → 归档。框架本身能维护自己：技能、preset、工具和自检都在同一个仓库里，任何改动都必须通过 fail-closed 门禁。
 
@@ -30,12 +30,14 @@ RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"�
 
 前置：Python 3.x；Node.js ≥ 24.22.3（DSH 要求）。
 
-```powershell
+```bash
 # 1. 安装/同步：bundle → 每个 profile，17 个技能 → 用户级全局
-pwsh dsh/scripts/install.ps1
+bash dsh/scripts/install.sh       # POSIX（Linux/macOS 主力）
+pwsh dsh/scripts/install.ps1      # Windows
 
-# 2. 自检（八段，必须全绿）
-pwsh dsh/scripts/selfcheck.ps1
+# 2. 自检（八段，必须全绿）—— Linux/macOS 与 Windows 各有一条对等入口
+bash dsh/scripts/selfcheck.sh      # POSIX（Linux/macOS 主力）
+pwsh dsh/scripts/selfcheck.ps1     # Windows
 
 # 3. 在任意项目开会话（任何 preset 都能加载 ref-* 技能）
 #    需要完整工作台人格时，选 re-framework preset
@@ -108,7 +110,7 @@ RE-Framework/
 ## 维护与版本
 
 - 技能**单一事实源**是 `dsh/skills/`；安装产物一律可再生，改完跑 `install.ps1`，不要手改 `~/.dsh`。
-- 任何改动必须 `selfcheck.ps1` 八段全绿；门禁 fail-closed，不可执行按失败处理。
+- 任何改动必须八段全绿：**Linux/macOS 跑 `bash dsh/scripts/selfcheck.sh`，Windows 跑 `pwsh dsh/scripts/selfcheck.ps1`**（同一批门禁脚本）；门禁 fail-closed，不可执行按失败处理。
 - 版本：发布版 `X.Y.Z`，`Z` = FIX（不产生新 spec 文件）；协议版本独立（当前 v1）。完整规则与历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License

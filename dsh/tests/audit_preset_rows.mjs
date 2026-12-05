@@ -51,6 +51,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, resolve, isAbsolute } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
+import { homedir } from 'node:os'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..', '..')
@@ -142,7 +143,10 @@ function detectHarnessBase() {
 }
 
 const HARNESS_BASE = detectHarnessBase() ?? join(HARNESS, 'apps', 'cli')
-const HOME = process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '', '.dsh')
+// 2026-12-05：Linux/macOS 没有 USERPROFILE，join('', '.dsh') 会退化成**相对路径**
+// （悄悄指向当前目录下的 .dsh）。历史目录分支（--installed）只在这里用到 HOME，
+// 但移植 POSIX 门禁时一定会踩到，所以直接换成 os.homedir()。
+const HOME = process.env.DSH_HOME ?? join(homedir(), '.dsh')
 
 const args = process.argv.slice(2)
 const installedMode = args.includes('--installed')

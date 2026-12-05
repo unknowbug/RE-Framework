@@ -13,7 +13,7 @@ whenToUse: 维护 RE-Framework 的 DSH 适配层（dsh/ 子树）时——任何
 
 ## 维护铁律
 
-1. **自检全绿**：任何改动前先跑 `pwsh dsh/scripts/selfcheck.ps1` 确认基线，改动后必须再次全绿（八段：工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 fixture 门禁——第 4 项防 2026-08-13 事故复发（插件 schema 扁平化致全部会话崩），第 5 项防 2026-09-09 事故复发（上游改名插件包致 preset 挂载失败），第 6 项防 2026-10-10 事故复发（上游删除 `{{cwd}}` 提示词变量致 persona 模板渲染期抛错）；第 5、6 项**不可执行时按 FAIL 处理**，仅 `DSH_SKIP_PRESET_AUDIT=1` / `DSH_SKIP_PROMPT_VAR_AUDIT=1` 可显式接受缺口）。
+1. **自检全绿**：任何改动前先跑自检确认基线，改动后必须再次全绿——**Linux/macOS 用 `bash dsh/scripts/selfcheck.sh`，Windows 用 `pwsh dsh/scripts/selfcheck.ps1`**（八段逐段对等、同批门禁脚本；`--only 3,5` 可单段复跑）。八段：工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 fixture 门禁——第 4 项防 2026-08-13 事故复发（插件 schema 扁平化致全部会话崩），第 5 项防 2026-09-09 事故复发（上游改名插件包致 preset 挂载失败），第 6 项防 2026-10-10 事故复发（上游删除 `{{cwd}}` 提示词变量致 persona 模板渲染期抛错）；第 5、6 项**不可执行时按 FAIL 处理**，仅 `DSH_SKIP_PRESET_AUDIT=1` / `DSH_SKIP_PROMPT_VAR_AUDIT=1` 可显式接受缺口）。
 2. **单一事实源**：技能正文**直接改 `dsh/skills/<name>/SKILL.md`**（无上游派生；Reasonix 归档 `archive/reasonix/` 不参与同步，恢复走其 RESTORE.md）；`tests/test_manifest.py` 守护 manifest 形态（命名/frontmatter/技能集/交叉引用）。
 3. **命名纪律**：DSH 技能名必须 kebab-case（`core-plan` 而非 `core.plan`）；插件工具名 `ref_*`。
 4. **插件持久化纪律**：动态插件（cordis_define 定义）只在当前进程存活——持久能力必须落成 `dsh/plugins/re-framework-tools.js` + preset 行，禁止把维护性能力留在动态插件里。
@@ -25,23 +25,25 @@ whenToUse: 维护 RE-Framework 的 DSH 适配层（dsh/ 子树）时——任何
 
 ## Anchorlaw 协议升级核对
 
-- Anchorlaw 协议引用版本（当前基线 **v0.27.1** = protocol v0.27 + 2026-11-27 FIX，`git grep 'v0\.[0-9]'` 核对）或 `spec/engineering-framework-v1.md` 变更后：
+- Anchorlaw 协议引用版本（当前基线 **v0.28.0** = protocol v0.27 + 2026-11-27 FIX，`git grep 'v0\.[0-9]'` 核对）或 `spec/engineering-framework-v1.md` 变更后：
   1. 对照 Anchorlaw changelog 核对 spec §3 同步契约（条款保留/版本基线/同源双写）；
   2. 更新 `dsh/SYNC.md`（来源 commit/时间/差异）；
   3. 若涉及技能正文语义：直接改 `dsh/skills/` 对应技能，并在 `tests/test_manifest.py` 的 ADAPT/EXPECTED 中同步（改名/新增时）；
-  4. `pwsh dsh/scripts/selfcheck.ps1` 全绿。
+  4. 自检全绿：`bash dsh/scripts/selfcheck.sh`（Linux/macOS）或 `pwsh dsh/scripts/selfcheck.ps1`（Windows）。
 
 ## 自检命令速查
 
-```powershell
+```bash
 # 1. DSH 技能 manifest（命名/frontmatter/技能集/交叉引用；dsh/skills 单一事实源）
-python dsh/tests/test_manifest.py
+python3 dsh/tests/test_manifest.py
 
-# 2. 部署到 DSH 运行时（写 ~/.dsh，需全盘权限）
-pwsh dsh/scripts/install.ps1
+# 2. 部署到 DSH 运行时（写 ~/.dsh，需全盘权限）；--dry-run 只打印写操作
+bash dsh/scripts/install.sh        # Linux/macOS
+pwsh dsh/scripts/install.ps1       # Windows
 
 # 3. 八段总自检（工具链 / 技能 manifest / 安装产物 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 fixture 门禁 / 已知回归门禁）
-pwsh dsh/scripts/selfcheck.ps1
+bash dsh/scripts/selfcheck.sh      # Linux/macOS（主力宿主）
+pwsh dsh/scripts/selfcheck.ps1     # Windows
 ```
 
 **边界资产（`~/.dsh/cordis.patch.yml`）**：home 级 patch 是**合法 DSH 层**（在所有 profile 层之后应用，优先级更高），可同时承载其他框架的 row 与本机偏好。判据是「**是否还带本框架的 row**」，不是「文件是否存在」；清理只走 `dsh/scripts/patch_layer.py` 的 row 级摘除（保留注释/BOM/行尾/兄弟条目），**绝不整文件删除**。

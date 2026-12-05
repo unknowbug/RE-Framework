@@ -65,6 +65,41 @@ const GUARDS = [
     why: '2026-11-28 Portable-Knowledge P03 晋升 spec §5.8；删除即回退到只用行数/计数命名的弱证据' },
   { id: 'prompt-gate-parse-entry-yaml', kind: 'present', file: 'dsh/tests/audit_prompt_variables.mjs', needle: 'parseEntryYaml',
     why: '同 gate-parse-entry-yaml（变量门禁共享同一解析器）' },
+
+  // ── POSIX 自检（2026-12-05：主力宿主迁 Linux，pwsh 不再是前提）──────────────
+  // 判据是「bash 门禁与 ps1 门禁**同一批脚本、同一套 fail-closed 契约**」，而不是
+  // 「有这么一个文件」——少挂一段就会变成"Linux 上绿、Windows 上红"的分叉。
+  { id: 'posix-gate-manifest', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'test_manifest.py',
+    why: '2026-12-05 Linux 主力化：bash 八段必须与 ps1 同源，缺段即门禁分叉' },
+  { id: 'posix-gate-plugin-schema', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'check_plugin_schema.mjs',
+    why: '同 posix-gate-manifest（2026-08-13 插件 schema 事故的判据不能只在 pwsh 侧存在）' },
+  { id: 'posix-gate-preset-rows', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'audit_preset_rows.mjs',
+    why: '同 posix-gate-manifest（2026-09-09 改名 / 2026-09-23 载体迁移事故）' },
+  { id: 'posix-gate-prompt-vars', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'audit_prompt_variables.mjs',
+    why: '同 posix-gate-manifest（2026-10-10 {{cwd}} 事故）' },
+  { id: 'posix-gate-fixtures', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'test_portable_index.py',
+    why: '同 posix-gate-manifest（第 7 段 fixture 组的代表项）' },
+  { id: 'posix-gate-regressions', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'audit_known_regressions.mjs',
+    why: '同 posix-gate-manifest（第 8 段：已修缺陷必须两侧都复断言）' },
+  { id: 'posix-gate-fail-closed', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'DSH_SKIP_PRESET_AUDIT',
+    why: 'fail-closed 契约必须保留显式缺口开关；把 exit 2 当通过 = 重演"静默变绿"' },
+  { id: 'posix-gate-asar-runtime', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: 'ELECTRON_RUN_AS_NODE',
+    why: 'Desktop/asar 布局下普通 Node 的 fs 读不到 app.asar；bash 侧同样要换运行时' },
+  { id: 'posix-installed-checker', kind: 'present', file: 'dsh/scripts/check_installed.py', needle: 'DSH_REQUIRE_USER_SKILLS',
+    why: '第 3 段在 Linux 上要能区分"bundle-only 部署（合法 WARN）"与"该装有却没装（FAIL）"' },
+  { id: 'selfcheck-sh-no-pwsh', kind: 'absent', file: 'dsh/scripts/selfcheck.sh', needle: 'pwsh ',
+    why: '2026-12-05：bash 门禁不得回退成 pwsh 的包装器（那等于没补）' },
+  { id: 'gitattributes-shell-lf', kind: 'present', file: '.gitattributes', needle: '*.sh text eol=lf',
+    why: '2026-12-05：CRLF 的 .sh 在 Linux 上 bad interpreter: ^M；shell 门禁必须钉 LF' },
+  { id: 'posix-install-refuses-on-gate', kind: 'present', file: 'dsh/scripts/install.sh', needle: 'refusing to install',
+    why: '2026-12-05：安装器必须先跑行/变量门禁并在不过时中止——坏 preset 装得进去、只会在建会话时炸（2026-09-23 / 2026-10-10）' },
+  { id: 'posix-install-dry-run', kind: 'present', file: 'dsh/scripts/install.sh', needle: 'DRY_RUN=1',
+    why: 'POSIX 安装器必须能在不写盘的前提下自证（只读门禁照跑、写操作只打印）' },
+  { id: 'posix-install-manifest', kind: 'present', file: 'dsh/scripts/install.sh', needle: '.re-framework-manifest.yaml',
+    why: '安装产物必须有身份（sha256 清单），否则 selfcheck 第 [3] 段只能数目录 = 静默变绿' },
+  { id: 'posix-shared-layout-lib', kind: 'present', file: 'dsh/scripts/selfcheck.sh', needle: '_layout.sh',
+    why: '2026-12-05：布局判据与门禁执行器必须与 install.sh 共用一份（各写一份必然漂移）' },
+
 ]
 
 const failures = []

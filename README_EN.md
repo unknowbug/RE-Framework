@@ -1,7 +1,7 @@
 # RE-Framework v2
 
 > **A general engineering methodology framework for reverse engineering + programming.** DeepSeek Harness (DSH) is its only maintained host.
-> Verification semantics reference [Anchorlaw Protocol v0.27.1](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
+> Verification semantics reference [Anchorlaw Protocol v0.28.0](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
 
 RE-Framework is not a prompt collection. It turns evidence-driven analysis and implementation into an executable flow: read the knowledge base → design the architecture → scout → analyze → verify → independent review → human confirmation → archive. The framework maintains itself: skills, preset, tools and self-checks live in this one repository, and every change must pass fail-closed gates.
 
@@ -30,12 +30,14 @@ RE-Framework is not a prompt collection. It turns evidence-driven analysis and i
 
 Prerequisites: Python 3.x; Node.js ≥ 24.22.3 (a DSH requirement).
 
-```powershell
+```bash
 # 1. Install/sync: bundle → every profile, 17 skills → user-global
-pwsh dsh/scripts/install.ps1
+bash dsh/scripts/install.sh      # POSIX (Linux/macOS, the primary host)
+pwsh dsh/scripts/install.ps1     # Windows
 
-# 2. Self-check (eight sections, must be green)
-pwsh dsh/scripts/selfcheck.ps1
+# 2. Self-check (eight sections, must be green) — one entry point per platform
+bash dsh/scripts/selfcheck.sh      # POSIX (Linux/macOS, the primary host)
+pwsh dsh/scripts/selfcheck.ps1     # Windows
 
 # 3. Open a session in any project (ref-* skills load in any preset)
 #    Pick the re-framework preset when you want the full workbench persona
