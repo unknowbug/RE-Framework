@@ -81,4 +81,4 @@
 
 ## 六、会话工作目录说明
 
-DSH 自动加载的是**工作区根的 `AGENTS.md`**（DSH-first 索引，2026-08-21 迁移后：MUST 先读 `dsh/SKILL-MAP.md` 再走标准流程）；`dsh/AGENTS.md`（本文件）只在操作涉及 `dsh/` 目录内文件时按目录加载。**DSH 环境维护本仓库时，以本文件为维护准则**（技能名/部署/触发表一律 kebab 名 DSH 形态；技能正文内的 dot 名是规范引用，按 `SKILL-MAP.md` §一 映射）。推荐：工作目录指向本仓库根（本机 Linux 主力路径形如 `/home/<user>/work/py/RE-Framework`）跑 re-framework preset 会话，或直接在本目录内工作以触发本文件加载。
+DSH 自动加载的是**工作区根的 `AGENTS.md`**（DSH-first 索引，2026-08-21 迁移后：MUST 先读 `dsh/SKILL-MAP.md` 再走标准流程）；`dsh/AGENTS.md`（本文件）只在操作涉及 `dsh/` 目录内文件时按目录加载。**DSH 环境维护本仓库时，以本文件为维护准则**（技能名/部署/触发表一律 kebab 名 DSH 形态；技能正文内的 dot 名是规范引用，按 `SKILL-MAP.md` §一 映射）。推荐：工作目录指向本仓库根（本机 Linux 主力路径形如 `/home/<user>/work/RE-Framework`）跑 re-framework preset 会话，或直接在本目录内工作以触发本文件加载。
