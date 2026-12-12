@@ -43,6 +43,13 @@ const GUARDS = [
     why: '同 host-standard-rows-0-3' },
   { id: 'host-standard-rows-document', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-document'",
     why: '同 host-standard-rows-0-3（0.3 宿主开始随包发 dsh-tool-document）' },
+  // ── preset 行取舍：用户定位判定（2026-12-12），不是「技术上都行」──────────
+  // 宿主 0.3 的 standard preset 有 6 个新工具行；只有 4 个属于本框架的方法论
+  // 工作台（时间上下文 / 日程 / 组合内省 / 文档），另两个是宿主自身的插件运维能力。
+  { id: 'preset-no-plugin-manager-tools', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-plugin-manager/tools',
+    why: '用户定位判定（2026-12-12）：插件管理属宿主运维能力，不是 RE/Anchorlaw 的方法论能力；且 base 已挂载，重复声明只增耦合' },
+  { id: 'preset-no-plugin-market-tools', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-plugin-market/tools',
+    why: '用户定位判定（2026-12-12）：插件市场同上；它由各 app 的宿主组合挂载，不属 preset 职责；要加回须人类重新拍板' },
 
   // ── 插件：issue #4 的注入竞态、解释器回退、晚发布服务 ────────────────────
   { id: 'plugin-inject-subprocess', kind: 'present', file: 'dsh/plugins/re-framework-tools.js', needle: "inject = ['tools', 'subprocess']",
