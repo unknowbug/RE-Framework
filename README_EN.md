@@ -104,7 +104,6 @@ RE-Framework/
 | DSH maintenance (install/self-check/preset/Desktop) | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | How a session starts and routes | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | Release history and version naming | [CHANGELOG_EN.md](CHANGELOG_EN.md) |
-| How the framework **itself** is built (design stance, not a work goal) | [DESIGN.md](DESIGN.md) |
 | 273 field cases and 40 rules | [knowledge-builtin/portable/README.md](knowledge-builtin/portable/README.md) |
 | Artifact templates | [templates/README.md](templates/README.md) |
 
@@ -113,7 +112,7 @@ RE-Framework/
 - The **single source of truth** for skills is `dsh/skills/`; installed artifacts are regenerable. Re-run `install.ps1` after edits; never hand-edit `~/.dsh`.
 - Every change must pass all eight self-check sections; gates are fail-closed (unable to run counts as failure).
 - Versioning: release `X.Y.Z`, where `Z` is a FIX (no new spec file); the protocol version is separate (currently v1). Full rules and history: [CHANGELOG_EN.md](CHANGELOG_EN.md).
-- Design stance: the framework is built by **minimal necessity** — it constrains the framework itself (preset rows / gates / skills / docs), **not** the working goal of whoever uses it. Criteria and exceptions: [DESIGN.md](DESIGN.md).
+- **Design purpose**: the framework is built by minimal necessity — preset rows, gates, skills and docs keep only what has a reason to exist (host-preset parity is not a reason). That is a property of the framework's own design, not a working goal for users: a session still delivers in full against the spec and the given goal.
 
 ## License
 

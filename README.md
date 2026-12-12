@@ -104,7 +104,6 @@ RE-Framework/
 | DSH 维护规则（安装/自检/preset/Desktop） | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | 会话怎么开始、怎么路由 | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | 发布历史与版本命名 | [CHANGELOG.md](CHANGELOG.md) |
-| 框架**自身**怎么搭（构建取向，不是工作目标） | [DESIGN.md](DESIGN.md) |
 | 273 条实战案例与 40 条规则 | [knowledge-builtin/portable/README.md](knowledge-builtin/portable/README.md) |
 | 产物模板 | [templates/README.md](templates/README.md) |
 
@@ -113,7 +112,7 @@ RE-Framework/
 - 技能**单一事实源**是 `dsh/skills/`；安装产物一律可再生，改完跑 `install.ps1`，不要手改 `~/.dsh`。
 - 任何改动必须八段全绿：**Linux/macOS 跑 `bash dsh/scripts/selfcheck.sh`，Windows 跑 `pwsh dsh/scripts/selfcheck.ps1`**（同一批门禁脚本）；门禁 fail-closed，不可执行按失败处理。
 - 版本：发布版 `X.Y.Z`，`Z` = FIX（不产生新 spec 文件）；协议版本独立（当前 v1）。完整规则与历史见 [CHANGELOG.md](CHANGELOG.md)。
-- 构建取向：本框架按**最小必要功能**搭（约束框架自身——preset 行/门禁/技能/文档，**不是**使用者的工作目标）。判据与例外见 [DESIGN.md](DESIGN.md)。
+- **设计目的**：本框架按最小必要功能构建——preset 行、门禁、技能、文档只保留有存在理由的部分（与上游 preset 对齐不算理由）。这是**框架自身的设计性质**，不是使用者的工作目标：会话仍按 spec 与给定目标全量交付。
 
 ## License
 
