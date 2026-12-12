@@ -35,7 +35,8 @@ whenToUse: 判定树分叉 ≥2 个互斥候选时 MUST 并行 fan-out（DSH 中
 
 全部完成后:
   Lead → Judge（subagent name=judge-<scope>）对比所有 .bN → 审查意见
-  用户 → 拍板 → 优胜者复制为活跃 <name>.yaml
+  意见一致 → Lead 直接把优胜者复制为活跃 <name>.yaml（循环内裁决，不升级人类）
+  Lead 与 Judge 严重分歧且阻塞推进 → halt + 升级人类裁决（见 spec §4 人工 HOOK 点，2026-12-12 收窄）
   被淘汰的 .bN 保留备查（core.version）
 ```
 

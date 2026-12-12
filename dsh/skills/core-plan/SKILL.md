@@ -101,7 +101,10 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 ## 2. 角色分配（scout/worker/judge × 子任务）
 ## 3. 任务拆解 & 依赖图（Phase → 任务 → 依赖）
 ## 4. 并行执行计划（第一波/第二波...）
-## 5. 人工决策 HOOK 点（节点/触发条件/决策内容）
+## 5. 人工 HOOK 点（2026-12-12 收窄：仅 Phase 0 架构批准 + 循环内 Judge 严重分歧升级）
+   - 入环前: 架构批准（一次性；未批准不进入分析）
+   - 循环内: 仅在 Lead 与 Judge 严重分歧且阻塞推进时升级（附分歧描述 + 双方证据 + 建议裁决）
+   - 不列为关卡: 重大方向变更 / fan-out 候选对比 / 每轮 confirmed
 ## 6. 风险 & 回退
 ## 7. judge 步骤预置          # spec §4.5：随计划排 judge 项，不是事后补
    - 节点: <模块 id> 验收 | MUST | scope=module:<id>@<rev> | 产出 reviews/<rev>.md

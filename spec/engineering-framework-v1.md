@@ -199,6 +199,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 - v0.28.2 引用条款核对（2026-12-12，Anchorlaw commit `b204b89`）：**FIX 释放，protocol v0.28 不变**；主题是**接受 DSH 0.3**。其自述的硬阻断：`engines.dsh: ^0.2.0` 不匹配 `0.3.0-alpha.1`（用 0.3 的 `evaluatePluginCompatibility()` 实测返回 `requirements: {"engines.dsh": "^0.2.0"}`、`exempted: false`），区间改为 `>=0.2.0 <0.4.0`。**本框架实测补正（不要照抄结论）**：本仓库的区间一直是显式比较符 `>=0.2.0 <0.3.0`，在 includePrerelease 语义下 `satisfies("0.3.0-alpha.1", ">=0.2.0 <0.3.0")` 实测为 **true** —— 因此"硬阻断"对本框架**不成立**（0.3.0-alpha.1 本来就被接受）；真正的风险是 **`0.3.0` 稳定版**（`satisfies("0.3.0", ">=0.2.0 <0.3.0")` = false，整包会被拒）。本轮同样放宽到 `>=0.2.0 <0.4.0`，并把既有 `engines-dsh-declared` 守卫的 needle 一并改 pin。其余核查项逐条对本框架复核：31 行经 0.3 的 `parseEntryYaml` 全解析、变量仍 `model`/`provider`、`agent-preset` 的 Config（`id/name/description/order/plugins`）未变、CLI 仍拒 `desktop` profile、`tool-subagent` 仍收 `maxDepth`/`agentPreset`/`allowedAgentPresets`（`modelSelectionSettings` → `modelSelection`，本框架未设置）、`ctx.tools.register()` 在 tool-registry 重构后仍可用、`subprocess`/`fs`/`sandbox-policy` 服务仍在
 - v0.28.3 引用条款核对（2026-12-12，Anchorlaw commit `558bd74`）：**FIX 释放**，为其 preset 补齐宿主 standard preset 已有的四个 agent-plane 行。**本框架同轮采纳**，证据独立取：这四个包（`dsh-time-context`/`dsh-tool-schedule`/`dsh-tool-cordis`/`dsh-tool-document`）只出现在 `packages/bundle/*/presets/*.patch.yml` 而**不在** `packages/bundle/base/cordis.patch.yml` —— 即 base 不挂、必须由 preset 声明，否则 re-framework 会话缺时间上下文/日程/组合内省/文档能力；`dsh-plugin-manager`/`dsh-plugin-market` 由 base 挂载，故不重复声明。行数 27 → 31
 - v0.28.4 引用条款核对（2026-12-12，Anchorlaw commit `a493cf5`）：**文档释放**——记录宿主 0.3 起随包发 `dsh-tool-document`（与上一条的第四行同一件事）。本框架已在上一条落地该行
+- 人工 HOOK 收窄（2026-12-12）与 Anchorlaw §16.1 的关系：**不冲突**——§16.1 规定的是 input contract 「什么算 confirmed」（语义收敛后才算），以及 confirmed 只能由人类授予；本框架收窄的是「**何时框架主动要求人类**」，不改变 confirmed 的定义与授予主体。两者正交：裁决权仍独占于人类，只是不再每轮索要
 - 检查动作（§14.7 引用完整性的本框架实例）：Anchorlaw 发新版本后，重新 `git grep 'v0\.[0-9]'` 本仓库，核对**版本时效 / 条款号是否仍存在 / anchor 是否可解析**（可判定层）；**语义兼容性不机械尝试**（不可判定），**历史归档不改写**
 - 复核记录（2026-08-14，Anchorlaw HEAD `4931a1c`）：协议仍 **v0.17**（无新协议版本，基线不变）；HEAD 新增提交均为 dsh 适配层演进——`project-level install mode`（`-Project` 参数，Reasonix 式项目级技能部署到 `<dir>/.dsh/skills/`，借鉴本框架部署思路）+ `anchor.maintain` 正文修正（移除易变测试计数，不在本框架 swe 路由表内）——均不影响本框架引用条款
 
@@ -239,14 +240,16 @@ Phase 3: 审查（judge 角色，subagent）
     ├── 证据完整性（source 字段）/ 置信度合法 / 产物契约 / 噪声卡历史 / retry cap
     └── 只出审查意见，不改 status
     │
-用户拍板 → confirmed → 归档
+    ├── 意见一致 → 产物停在 candidate，**循环继续**（ralph 自主推进，不升级人类）
+    └── Lead 与 judge 严重分歧且阻塞推进 → **halt + 升级人类裁决**（机械信号终止，不得静默继承）
 ```
 
-人工 HOOK 点（任何模块通用）：
-- 架构批准（Phase 0 后）
-- 重大方向变更（发现与架构预期不符 → 暂停回 Phase 0）
-- 多假设竞争（fan-out 候选对比后）
-- confirmed 授予（Phase 3 审查后）
+人工 HOOK 点（**2026-12-12 收窄修订**，任何模块通用）：
+- **架构批准（Phase 0，一次性）**：未批准架构不得进入分析——这是**入环前**的唯一人工关卡，与初始化纪律一致（"never start analysis without an approved architecture"）；它只发生一次，不在循环内重复
+- **循环内的唯一升级点**：Judge 审查之后，Lead 与 Judge 存在**严重分歧**，且判定该分歧不解决则工程无法推进 → halt 并升级人类裁决（附分歧描述 + 双方证据 + 建议裁决方向）。halt 仍按 C-gate 纪律以**机械信号**终止，不得静默继承为下一轮基底
+- **取消的常规关卡**：重大方向变更、fan-out 候选对比、每轮 `confirmed` 授予——这三类在循环（`tool-ralph`）内由可执行判据决定（门禁 / 证据 / judge 意见），不存在"只有人能裁"的语义
+- `confirmed` **仍只能由人类授予**：它是置信度状态机的唯一入口，但**不再是每轮必经关卡**。未被 `confirmed` 的产物停在 candidate，按既有纪律不得当作 `confirmed` 使用
+- 例外仍允许人工随时介入（人类主动要求即生效），本条只规定**框架主动要求人类**的时机
 
 ### 4.1 执行模式路由（任务类型 → 执行模式）
 

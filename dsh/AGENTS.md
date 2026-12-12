@@ -77,7 +77,7 @@
 
 ## 五、re-framework preset 的人格承诺
 
-使用 re-framework preset 的会话，agent 强制走框架纪律：强初始化（读知识库 → 架构设计待批准 → 预置子角色介入点）→ 任务类型探测器路由（re-binary / re-code / swe）→ Phase 0-3 工作流 → 执行强制链（scout/fan-out/judge/knowledge），`confirmed` 只能由人类授予。scout/worker/judge/fan-out 经 subagent 工具隔离执行（spec §4.5）。
+使用 re-framework preset 的会话，agent 强制走框架纪律：强初始化（读知识库 → 架构设计待批准 → 预置子角色介入点）→ 任务类型探测器路由（re-binary / re-code / swe）→ Phase 0-3 工作流 → 执行强制链（scout/fan-out/judge/knowledge）→ 循环继续（ralph）；人类仅在 Judge 之后与 Lead 严重分歧且阻塞推进时被升级，`confirmed` 只能由人类授予但不再是每轮关卡。scout/worker/judge/fan-out 经 subagent 工具隔离执行（spec §4.5）。
 
 ## 六、会话工作目录说明
 
