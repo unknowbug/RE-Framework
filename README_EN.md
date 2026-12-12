@@ -1,7 +1,7 @@
 # RE-Framework v2
 
 > **A general engineering methodology framework for reverse engineering + programming.** DeepSeek Harness (DSH) is its only maintained host.
-> Verification semantics reference [Anchorlaw Protocol v0.28.1](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
+> Verification semantics reference [Anchorlaw Protocol v0.28.4](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
 
 RE-Framework is not a prompt collection. It turns evidence-driven analysis and implementation into an executable flow: read the knowledge base → design the architecture → scout → analyze → verify → independent review → human confirmation → archive. The framework maintains itself: skills, preset, tools and self-checks live in this one repository, and every change must pass fail-closed gates.
 

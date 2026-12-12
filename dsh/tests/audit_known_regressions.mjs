@@ -33,8 +33,16 @@ const GUARDS = [
     why: '2026-10-24 上游删除 ./list-agents subpath（ERR_PACKAGE_PATH_NOT_EXPORTED）' },
   { id: 'working-directory-tool-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'tool-working-directory',
     why: '2026-11-27 DSH 0.2.2-rc.3 删除 working_directory 工具与包；残留行会在加载时报 not found' },
-  { id: 'engines-dsh-declared', kind: 'present', file: 'dsh/package.json', needle: '">=0.2.0 <0.3.0"',
-    why: '兼容性必须由 engines.dsh fail-closed 判定，而不是在错误 API 上静默加载' },
+  { id: 'engines-dsh-declared', kind: 'present', file: 'dsh/package.json', needle: '">=0.2.0 <0.4.0"',
+    why: '兼容性必须由 engines.dsh fail-closed 判定；2026-12-12 起区间放宽到 <0.4.0 —— <0.3.0 只靠 prerelease 语义放过 0.3.0-alpha.x，0.3.0 稳定版会被整包拒绝' },
+  { id: 'host-standard-rows-0-3', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-time-context'",
+    why: '2026-12-12 宿主 0.3 的 standard preset 新增 4 个 agent-plane 行（base 不挂），preset 不声明则会话里没有时间上下文/日程/组合内省/文档工具' },
+  { id: 'host-standard-rows-schedule', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-schedule'",
+    why: '同 host-standard-rows-0-3' },
+  { id: 'host-standard-rows-cordis', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-cordis'",
+    why: '同 host-standard-rows-0-3' },
+  { id: 'host-standard-rows-document', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-document'",
+    why: '同 host-standard-rows-0-3（0.3 宿主开始随包发 dsh-tool-document）' },
 
   // ── 插件：issue #4 的注入竞态、解释器回退、晚发布服务 ────────────────────
   { id: 'plugin-inject-subprocess', kind: 'present', file: 'dsh/plugins/re-framework-tools.js', needle: "inject = ['tools', 'subprocess']",

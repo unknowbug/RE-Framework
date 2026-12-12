@@ -157,7 +157,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 
 ## 3. Anchorlaw 四接口面引用
 
-本框架的验证/执行/集成语义**不自行维护**，全部引用 [Anchorlaw Protocol v0.28.1](https://github.com/unknowbug/anchorlaw)（MIT；protocol spec v0.28 + 2026-12-08 的 0.28.1 FIX），保持单一事实源：
+本框架的验证/执行/集成语义**不自行维护**，全部引用 [Anchorlaw Protocol v0.28.4](https://github.com/unknowbug/anchorlaw)（MIT；protocol spec v0.28 + 2026-12-12 的 0.28.4），保持单一事实源：
 
 | 接口面 | Anchorlaw 章节 | 本框架的使用方式 |
 |--------|---------------|-----------------|
@@ -167,7 +167,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 | **Host（宿主）** | §16 Host Integration Contract | AGENTS.md 作为宿主集成点：触发表注册、confirm hook（confirmed 仅人类授予）、产物契约（落盘 + 索引更新）；hosts 自供执行者（本框架用 core.worker/core.judge）；**input-contract 确认标准（v0.14 泛化，§16.1）**——协议中立：input contract 仅在**语义收敛**后算 confirmed（v0.13 的 RE handover 表述已泛化为 semantic convergence，不再点名 RE framework）；**输入契约分层（v0.14）**：契约 = 需求 + 技术约束规范（facts），架构设计在流水线 stage 1 产出；三协议（requirements / Anchorlaw / RE）独立可操作 |
 
 **与 Anchorlaw 的版本同步契约**：本框架对 Anchorlaw 为**协议引用**（单一事实源），升级时对照其 changelog 核对引用条款：
-- 当前引用基线：**Anchorlaw v0.28.1**（protocol v0.28 + 0.28.1 FIX；2026-12-08 升级核对）
+- 当前引用基线：**Anchorlaw v0.28.4**（protocol v0.28 + 0.28.4；2026-12-12 升级核对：宿主 0.3 接受 + 4 行对齐）
 - 已知同源双写：本框架 §4.5 执行强制链 ↔ Anchorlaw §15.4 judge institutionalization（同一批实战反馈双侧落地）——升级 Anchorlaw 时须对照其 changelog 同步核对
 - 已知同源双写（v0.17 新增）：v0.17 变更触发点含「§12 challenge（Reasonix/Go audit）」——parse-error 分类修正 + 注释类语言降级声明由 RE 生态反馈回流协议；升级核对时关注此类回流
 - v0.16/v0.17 引用条款核对（2026-08-14）：§5/§9/§12/§13/§14/§15/§16 全部保留，无语义冲突；v0.16 = Go/Java 注释类语言注册 + Rust 明确不支持（设计决策）；v0.17 = parse-error 工具级标记（INFO，非 P1-P6）+ 注释类语言（C++/Go/Java）仅注解提取、P1-P6 不映射 + P7-P10 可靠性风险模式（LIFECYCLE/STATE_MACHINE/PATH-COORDINATION/COMPLEXITY，语言无关定义，Level 1 不要求）
@@ -196,6 +196,9 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
   - **§6.3 optional-dependency guard 不算 P1（§12 challenge 被接受）**——`try: import …` 且仅捕获 `ImportError`/`ModuleNotFoundError`、被保护块首句是 import、体恰好 `pass`，属可选依赖模式，报 `optional-import-guard`（INFO）而非 `swallowed-exception`（ERROR）；**豁免故意收窄**：其他异常、体里还有别的语句、或被保护块不是以 import 开头，仍是 P1/ERROR。→ 本框架落地：`swe-guide` 补该级差说明（scan 路由走 anchor-scan，一级不自行判级）；`core-judge` 不把 INFO 当阻塞项
   - **§6 扫描范围排除生成目录**——`build`/`dist`/`__pycache__`/`node_modules`/`.venv`/`venv`/`.git`；参考实现因陈旧的 `build/lib` 副本把自扫 ERR 从 4 读成 6。→ 本框架落地：`swe-guide` 同条说明（报告的「扫了 N 个文件」须与真正解析的集合同源）
 - v0.28.1 引用条款核对（2026-12-08，Anchorlaw commit `4d66c34`）：**FIX 释放，protocol v0.28 不变**（`spec/` untouched）。两项实质修复：① **隐藏祖先导致的整树跳过**——扫描器的跳过判据用的是**绝对路径**分段，于是项目只要落在任何点目录之下（例：`TMPDIR=/home/x/.openclaw/tmp`）就被**整棵树跳过**，每次扫描都返回空；改为只看**相对**分段（且把文件名算进去），`.hidden.py` 与 `.hidden/` 仍跳过。这与 v0.26.2 的 `[NO SCAN]` 同族——「看了 0 个文件却给结论」。② **不可解析文件 = `PARSE_ERROR`（INFO）而非 `SWALLOWED_EXCEPTION`（P1/ERROR）**——把工具自身的失败算成代码缺陷会抬高 ERR 计数，与 v0.17 处理 `SyntaxError` 同一纪律。迁移后遗症（同一轮登记）：其 `.venv` 里 editable 安装的映射仍指向旧路径 → `ModuleNotFoundError`（`pick_python()` 的「必须能真导入」规则把这条暴露出来，而不是静默优先），已在原地重建；`~/.dsh` 的 `link:` 与符号链接在仓库迁到 `work/<项目>` 后自动解析，`install.sh` 重跑确认这一轮走的是 CLI 分支。测试 117 → 119，回归守卫 37 → 38。→ 本框架落地：`swe-guide` 的扫描条目补两条级差（跳过判据只看相对分段；`PARSE_ERROR` 是 INFO），**无条款变更**
+- v0.28.2 引用条款核对（2026-12-12，Anchorlaw commit `b204b89`）：**FIX 释放，protocol v0.28 不变**；主题是**接受 DSH 0.3**。其自述的硬阻断：`engines.dsh: ^0.2.0` 不匹配 `0.3.0-alpha.1`（用 0.3 的 `evaluatePluginCompatibility()` 实测返回 `requirements: {"engines.dsh": "^0.2.0"}`、`exempted: false`），区间改为 `>=0.2.0 <0.4.0`。**本框架实测补正（不要照抄结论）**：本仓库的区间一直是显式比较符 `>=0.2.0 <0.3.0`，在 includePrerelease 语义下 `satisfies("0.3.0-alpha.1", ">=0.2.0 <0.3.0")` 实测为 **true** —— 因此"硬阻断"对本框架**不成立**（0.3.0-alpha.1 本来就被接受）；真正的风险是 **`0.3.0` 稳定版**（`satisfies("0.3.0", ">=0.2.0 <0.3.0")` = false，整包会被拒）。本轮同样放宽到 `>=0.2.0 <0.4.0`，并把既有 `engines-dsh-declared` 守卫的 needle 一并改 pin。其余核查项逐条对本框架复核：31 行经 0.3 的 `parseEntryYaml` 全解析、变量仍 `model`/`provider`、`agent-preset` 的 Config（`id/name/description/order/plugins`）未变、CLI 仍拒 `desktop` profile、`tool-subagent` 仍收 `maxDepth`/`agentPreset`/`allowedAgentPresets`（`modelSelectionSettings` → `modelSelection`，本框架未设置）、`ctx.tools.register()` 在 tool-registry 重构后仍可用、`subprocess`/`fs`/`sandbox-policy` 服务仍在
+- v0.28.3 引用条款核对（2026-12-12，Anchorlaw commit `558bd74`）：**FIX 释放**，为其 preset 补齐宿主 standard preset 已有的四个 agent-plane 行。**本框架同轮采纳**，证据独立取：这四个包（`dsh-time-context`/`dsh-tool-schedule`/`dsh-tool-cordis`/`dsh-tool-document`）只出现在 `packages/bundle/*/presets/*.patch.yml` 而**不在** `packages/bundle/base/cordis.patch.yml` —— 即 base 不挂、必须由 preset 声明，否则 re-framework 会话缺时间上下文/日程/组合内省/文档能力；`dsh-plugin-manager`/`dsh-plugin-market` 由 base 挂载，故不重复声明。行数 27 → 31
+- v0.28.4 引用条款核对（2026-12-12，Anchorlaw commit `a493cf5`）：**文档释放**——记录宿主 0.3 起随包发 `dsh-tool-document`（与上一条的第四行同一件事）。本框架已在上一条落地该行
 - 检查动作（§14.7 引用完整性的本框架实例）：Anchorlaw 发新版本后，重新 `git grep 'v0\.[0-9]'` 本仓库，核对**版本时效 / 条款号是否仍存在 / anchor 是否可解析**（可判定层）；**语义兼容性不机械尝试**（不可判定），**历史归档不改写**
 - 复核记录（2026-08-14，Anchorlaw HEAD `4931a1c`）：协议仍 **v0.17**（无新协议版本，基线不变）；HEAD 新增提交均为 dsh 适配层演进——`project-level install mode`（`-Project` 参数，Reasonix 式项目级技能部署到 `<dir>/.dsh/skills/`，借鉴本框架部署思路）+ `anchor.maintain` 正文修正（移除易变测试计数，不在本框架 swe 路由表内）——均不影响本框架引用条款
 
@@ -260,7 +263,7 @@ Phase 3: 审查（judge 角色，subagent）
 - **编程任务**：写码/重构/编译/运行/调试/验证 → 主会话直接闭环；subagent 仅用于隔离审查（如独立 code review），**不派 subagent 做核心写码/迭代**。
 - **混合任务**（如"逆向 API 并复刻其行为"）：按子任务类型分别路由——逆向部分 subagent，编程部分主会话。
 
-**与 Anchorlaw v0.28.1 的两域对齐**：Anchorlaw 将 "programming is constructive" 收窄到 input-contract 域（§11 audit 注册），**逆向工程明确协议域外**（探索型、验证无界），两模式互补。本框架的执行模式路由与两域结构**同构**：
+**与 Anchorlaw v0.28.4 的两域对齐**：Anchorlaw 将 "programming is constructive" 收窄到 input-contract 域（§11 audit 注册），**逆向工程明确协议域外**（探索型、验证无界），两模式互补。本框架的执行模式路由与两域结构**同构**：
 - **RE 探索域（re-binary/re-code）** = Anchorlaw 域外——由本框架自理（subagent 勘探/分析 + 主会话命令委托闭环）；探索收敛后按 §16.1 **input-contract 确认标准**（v0.14 泛化：semantic convergence，协议中立）产出 confirmed input contract
 - **构造域（swe）** = Anchorlaw input-contract 域内——接 Anchorlaw 流水线语义（判据先行 + evidence saturation + C-gate halted escalation v0.24 + Judge 门禁），但执行模式保留主会话为主（§15.3 SHOULD 允许 host 自选；RE 复刻的"确定的子部分"是混合任务切片，非纯构造域）
 

@@ -9,7 +9,7 @@ whenToUse: 任务是编程类（编写/修改/审查代码、协议设计、常�
 > Module: swe
 > Layer: L0 (Concepts) — 入口指引
 > Execution: inline
-> 协议正文不在此处——引用 [Anchorlaw v0.28.1](https://github.com/unknowbug/anchorlaw)，单一事实源。
+> 协议正文不在此处——引用 [Anchorlaw v0.28.4](https://github.com/unknowbug/anchorlaw)，单一事实源。
 
 ## 触发场景
 
@@ -65,8 +65,8 @@ anchorlaw-scanner check src/ --lang cpp     # C++/Go/Java 注解提取（v0.17�
 **扫描结果的级差（v0.28 起）**：
 - `optional-import-guard` 是 **INFO 不是 P1**——`try: import …` + 仅捕获 `ImportError`/`ModuleNotFoundError` + 被保护块首句是 import + 体恰好 `pass`（§6.3，§12 challenge 被接受）。豁免**故意收窄**：其他异常、体里还有别的语句、或以非 import 开头，仍是 P1/ERROR。判级由 `anchor.scan` 做，本 skill 不自行判级。
 - 扫描跳过生成目录（`build`/`dist`/`__pycache__`/`node_modules`/`.venv`/`venv`/`.git`）；报告里的「扫了 N 个文件」必须与真正解析的集合同源——分母混了陈旧副本时，结论按不可比处理（§6 + v0.28 证据：陈旧 `build/lib` 把自扫 ERR 从 4 读成 6）。
-- **跳过判据只看相对分段**（v0.28.1）：项目落在点目录之下（如 `TMPDIR=/home/x/.openclaw/tmp`）**照样被扫**；只有 `.hidden.py`/`.hidden/` 这类相对分段命中才跳过。看到「0 findings」先确认分母不是 0——整树被跳过的扫描与「扫了但干净」在报告里必须能区分。
-- 不可解析的文件是 **`PARSE_ERROR`（INFO）**，不是 P1（v0.28.1，同 v0.17 的 `SyntaxError` 处理）：工具自身的失败不计入 ERR。
+- **跳过判据只看相对分段**（v0.28.4）：项目落在点目录之下（如 `TMPDIR=/home/x/.openclaw/tmp`）**照样被扫**；只有 `.hidden.py`/`.hidden/` 这类相对分段命中才跳过。看到「0 findings」先确认分母不是 0——整树被跳过的扫描与「扫了但干净」在报告里必须能区分。
+- 不可解析的文件是 **`PARSE_ERROR`（INFO）**，不是 P1（v0.28.4，同 v0.17 的 `SyntaxError` 处理）：工具自身的失败不计入 ERR。
 
 ## 产物
 
