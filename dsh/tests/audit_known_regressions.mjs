@@ -46,7 +46,7 @@ const GUARDS = [
   { id: 'preset-no-external-agent-bridges', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'subagent_claude_code',
     why: '2026-12-12 用户拍板：claude-code 桥永久禁止（该厂商产业链在模型与 CC 工具上有多次不可信记录）；契约层不声明，使用者自行接回则产物自负其责' },
   { id: 'preset-no-codex-bridge', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'subagent_codex',
-    why: '2026-12-12：codex 桥本机不可验证（外部 CLI 未装、provider-managed spawn）且一直是 disabled 死配置；重引入需真实跑通并记录证据 + 人类拍板' },
+    why: '2026-12-12 用户拍板：codex 桥不可验证即默认关闭，不设引入门槛；用户执意在自己 profile 里打开，本框架不阻塞（产物自负其责）。本清单只保证 bundle 自身不声明它' },
   // ── preset 行取舍：用户定位判定（2026-12-12），不是「技术上都行」──────────
   // 宿主 0.3 的 standard preset 有 6 个新工具行；只有 4 个属于本框架的方法论
   // 工作台（时间上下文 / 日程 / 组合内省 / 文档），另两个是宿主自身的插件运维能力。

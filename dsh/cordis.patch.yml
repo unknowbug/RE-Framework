@@ -197,7 +197,8 @@
               #     自负其责，且不得声称走 RE 框架验证。
               #   · codex 桥 **本机不可验证**（外部 CLI 未安装、provider-managed spawn），
               #     且此前一直 `disabled: true` —— 属死配置，按"不可执行即 FAIL"的既有
-              #     纪律移除。重新引入的条件：装好 CLI → 真实跑通一次 → 记录证据 → 人类拍板。
+              #     纪律移除（2026-12-12 用户拍板：**不设引入门槛**——不可验证即默认关闭；
+              #     用户若执意在自己的 profile 里打开，本框架不阻塞，后果自负）。
               #
               # 守卫：`tests/audit_known_regressions.mjs` 的
               #   preset-no-external-agent-bridges（absent：subagent_codex / subagent_claude_code）
