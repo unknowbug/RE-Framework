@@ -85,8 +85,6 @@
           - id: tool-jobs
             name: '@deepseek-ai/dsh-tool-jobs'
 
-          - id: tool-schedule
-            name: '@deepseek-ai/dsh-tool-schedule'
           - id: command-goal
             name: '@deepseek-ai/dsh-command-goal'
 
@@ -191,25 +189,18 @@
                   provider: fork
                   toolName: subagent_fork
 
-              # Optional external-agent providers. Production dsh does NOT install these
-              # bundles: install the matching Bundle in this Profile and restart the Host,
-              # then remove `disabled` from the row you want. Host availability alone
-              # grants no tool. (Kept in parity with the official standard preset.)
-              - id: tool-subagent-codex
-                name: '@deepseek-ai/dsh-tool-subagent'
-                disabled: true
-                config:
-                  provider: codex
-                  toolName: subagent_codex
-                  maxDepth: provider-managed
-
-              - id: tool-subagent-claude-code
-                name: '@deepseek-ai/dsh-tool-subagent'
-                disabled: true
-                config:
-                  provider: claude-code
-                  toolName: subagent_claude_code
-                  maxDepth: provider-managed
+              # ── 外部 agent 桥：本框架**不声明**（契约层禁止，非 disabled 开关）──────
+              #
+              # 2026-12-12 用户拍板（最小必要 + 供应链）：
+              #   · claude-code 桥 **永久禁止** —— 该厂商产业链（模型与 CC 工具）已有多次
+              #     投毒/不可信记录，RE 框架不为其承担产物责任。使用者若自行接回，产物
+              #     自负其责，且不得声称走 RE 框架验证。
+              #   · codex 桥 **本机不可验证**（外部 CLI 未安装、provider-managed spawn），
+              #     且此前一直 `disabled: true` —— 属死配置，按"不可执行即 FAIL"的既有
+              #     纪律移除。重新引入的条件：装好 CLI → 真实跑通一次 → 记录证据 → 人类拍板。
+              #
+              # 守卫：`tests/audit_known_regressions.mjs` 的
+              #   preset-no-external-agent-bridges（absent：subagent_codex / subagent_claude_code）
 
               - id: workflow-ptc
                 name: '@deepseek-ai/dsh-workflow-ptc'
@@ -219,10 +210,12 @@
               - id: tool-workflow
                 name: '@deepseek-ai/dsh-tool-workflow'
 
-              # Ralph loop (optional; disabled by upstream default — enable per the note above)
+              # Ralph loop —— **启用**（2026-12-12 用户判定：自主循环推进是正确路线）。
+              # 人类介入点收窄为：Judge 审查之后，Lead 与 Judge 存在**严重分歧**且认为
+              # 分歧不解决则工程无法推进时才升级人类；其余轮次由 ralph 自行循环。
+              # 注：persona/spec 的 confirm-hook 文本尚未同步收窄（待人类批准措辞）。
               - id: tool-ralph
                 name: '@deepseek-ai/dsh-tool-ralph'
-                disabled: true
                 config:
                   subagentProvider: spawn
                   maxRounds: 64
@@ -243,12 +236,8 @@
               fetch: false
               searchTimeoutMs: 60000
 
-          - id: tool-cordis
-            name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-document
-            name: '@deepseek-ai/dsh-tool-document'
 
           # ── re-framework toolchain (plugin shipped by this bundle; bare package subpath) ──
           #
