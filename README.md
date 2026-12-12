@@ -26,21 +26,6 @@ RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"�
 - **协作契约**：每次委派携带 Work Order（范围/交付/验收/停止条件），Lead 单写根索引，任务完成 ≠ 结论确认。
 - **知识生长**：错误账本优先于正确结论；`knowledge-builtin/portable/` 保存 273 条跨项目实战案例与 40 条提炼规则。
 
-## 设计取向：最小必要功能（框架自身属性）
-
-最小必要功能约束的是**这个框架自身怎么搭**，不是**用这个框架做事时该追求什么**——后者属项目自有的"工作性质"，本框架不设、也不替使用者定义。
-
-作为框架自身的设计属性，它落在四处：
-
-- **preset 行**：只声明方法论需要的能力，不与宿主的 standard preset 对齐。例：DSH 0.3 的 6 个新工具行只采纳 `time-context`，其余按"生产力 / 宿主运维"排除；外部 agent 桥默认不声明。
-- **门禁**：只为"变红有意义"的判据设卡；不可执行的判据按 FAIL 处理，不放装饰性检查。
-- **技能**：按需加载，不预置全集——17 个 `ref-*` 技能不常驻上下文。
-- **文档**：只写会被执行或核对的内容，不铺陈、不发散。
-
-判断标准不是"多不多"，而是每加一项都要回答：**不做会失去哪个具体能力？该能力属方法论还是宿主运维 / 生产力？是否已有别的东西覆盖（按需技能、CLI、background job）？** 问不全就不加。
-
-同时明确相反的一面：**这条不是会话的工作目标**。会话按 spec 的 Phase 0-3 与使用者给定的目标做事，不会因为"最小必要"去缩减要求的交付、砍掉要求的功能。
-
 ## 快速开始（DSH）
 
 前置：Python 3.x；Node.js ≥ 24.22.3（DSH 要求）。
@@ -119,6 +104,7 @@ RE-Framework/
 | DSH 维护规则（安装/自检/preset/Desktop） | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | 会话怎么开始、怎么路由 | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | 发布历史与版本命名 | [CHANGELOG.md](CHANGELOG.md) |
+| 框架**自身**怎么搭（构建取向，不是工作目标） | [DESIGN.md](DESIGN.md) |
 | 273 条实战案例与 40 条规则 | [knowledge-builtin/portable/README.md](knowledge-builtin/portable/README.md) |
 | 产物模板 | [templates/README.md](templates/README.md) |
 
@@ -127,6 +113,7 @@ RE-Framework/
 - 技能**单一事实源**是 `dsh/skills/`；安装产物一律可再生，改完跑 `install.ps1`，不要手改 `~/.dsh`。
 - 任何改动必须八段全绿：**Linux/macOS 跑 `bash dsh/scripts/selfcheck.sh`，Windows 跑 `pwsh dsh/scripts/selfcheck.ps1`**（同一批门禁脚本）；门禁 fail-closed，不可执行按失败处理。
 - 版本：发布版 `X.Y.Z`，`Z` = FIX（不产生新 spec 文件）；协议版本独立（当前 v1）。完整规则与历史见 [CHANGELOG.md](CHANGELOG.md)。
+- 构建取向：本框架按**最小必要功能**搭（约束框架自身——preset 行/门禁/技能/文档，**不是**使用者的工作目标）。判据与例外见 [DESIGN.md](DESIGN.md)。
 
 ## License
 

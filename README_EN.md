@@ -26,21 +26,6 @@ RE-Framework is not a prompt collection. It turns evidence-driven analysis and i
 - **Collaboration contract**: every delegation carries a Work Order; the Lead is the only root-index writer; task completion ≠ conclusion confirmation.
 - **Knowledge growth**: the error ledger outranks correct conclusions; `knowledge-builtin/portable/` holds 273 field cases and 40 distilled rules.
 
-## Design stance: minimal necessity (a property of the framework itself)
-
-Minimal necessity constrains **how this framework is built**, not **what a project using it should pursue** — the latter is the project's own working goal, which this framework neither sets nor defines for you.
-
-As a property of the framework itself it shows up in four places:
-
-- **Preset rows**: declare only what the methodology needs, never parity with the host's standard preset. Example: of the six new tool rows in DSH 0.3 only `time-context` was adopted; the rest were rejected as productivity / host-operations features, and external agent bridges are not declared by default.
-- **Gates**: only where a red result means something; an unexecutable gate counts as FAIL, and no decorative checks are added.
-- **Skills**: loaded on demand, never preloaded wholesale — the 17 `ref-*` skills do not sit in the context by default.
-- **Docs**: write only what will be executed or verified; no padding, no divergence.
-
-The test is not "how much", but three questions per addition: **which concrete capability is lost without it? Is that capability methodology or host operations / productivity? Is it already covered elsewhere (on-demand skill, CLI, background job)?** If the three cannot all be answered, it does not get added.
-
-And the other side, stated explicitly: **this is not a work objective for sessions**. A session works through spec Phase 0-3 against the goal the user gave it, and will not shrink a requested deliverable or drop a requested capability because of "minimal necessity".
-
 ## Quick start (DSH)
 
 Prerequisites: Python 3.x; Node.js ≥ 24.22.3 (a DSH requirement).
@@ -119,6 +104,7 @@ RE-Framework/
 | DSH maintenance (install/self-check/preset/Desktop) | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | How a session starts and routes | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | Release history and version naming | [CHANGELOG_EN.md](CHANGELOG_EN.md) |
+| How the framework **itself** is built (design stance, not a work goal) | [DESIGN.md](DESIGN.md) |
 | 273 field cases and 40 rules | [knowledge-builtin/portable/README.md](knowledge-builtin/portable/README.md) |
 | Artifact templates | [templates/README.md](templates/README.md) |
 
@@ -127,6 +113,7 @@ RE-Framework/
 - The **single source of truth** for skills is `dsh/skills/`; installed artifacts are regenerable. Re-run `install.ps1` after edits; never hand-edit `~/.dsh`.
 - Every change must pass all eight self-check sections; gates are fail-closed (unable to run counts as failure).
 - Versioning: release `X.Y.Z`, where `Z` is a FIX (no new spec file); the protocol version is separate (currently v1). Full rules and history: [CHANGELOG_EN.md](CHANGELOG_EN.md).
+- Design stance: the framework is built by **minimal necessity** — it constrains the framework itself (preset rows / gates / skills / docs), **not** the working goal of whoever uses it. Criteria and exceptions: [DESIGN.md](DESIGN.md).
 
 ## License
 
