@@ -1,7 +1,7 @@
 # RE-Framework v2
 
 > **逆向工程 + 编程的通用工程方法论框架**，DeepSeek Harness（DSH）是唯一维护宿主。
-> 验证语义引用 [Anchorlaw Protocol v0.28.4](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
+> 验证语义引用 [Anchorlaw Protocol v0.28.6](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
 
 RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"固化成可执行流程：先读知识库 → 架构设计 → 勘探 → 分析 → 验证 → 独立审查 → 人类确认 → 归档。框架本身能维护自己：技能、preset、工具和自检都在同一个仓库里，任何改动都必须通过 fail-closed 门禁。
 
