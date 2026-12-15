@@ -45,6 +45,8 @@ const GUARDS = [
     why: '2026-12-12 最小必要判定：docx/pptx/xlsx 渲染转换；本框架产物是 .md/.yaml，需要 Office 时有按需加载的 office 技能 → 不声明' },
   { id: 'preset-no-external-agent-bridges', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'subagent_claude_code',
     why: '2026-12-12 用户拍板：claude-code 桥永久禁止（该厂商产业链在模型与 CC 工具上有多次不可信记录）；契约层不声明，使用者自行接回则产物自负其责' },
+  { id: 'contract-guard-covers-apply-patch', kind: 'present', file: 'dsh/plugins/re-framework-tools.js', needle: "'apply_patch'",
+    why: '2026-12-15：apply_patch 是 DSH 多文件改动的首选工具，原先 GUARDED_TOOLS 只含 write/edit → R1/R3/R5 全可绕；守卫必须覆盖它' },
   { id: 'preset-no-codex-bridge', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'subagent_codex',
     why: '2026-12-12 用户拍板：codex 桥不可验证即默认关闭，不设引入门槛；用户执意在自己 profile 里打开，本框架不阻塞（产物自负其责）。本清单只保证 bundle 自身不声明它' },
   // ── preset 行取舍：用户定位判定（2026-12-12），不是「技术上都行」──────────

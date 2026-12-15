@@ -17,7 +17,7 @@
 //   ref_merge_index        — merge parallel-worker index fragments (scripts/merge_index.py, core.artifact §5.1)
 //   ref_init               — create the project skeleton (.artifacts/.investigations/knowledge)
 //
-// Contract guard (spec §5.7): deny-only preconditions on write/edit, in the
+// Contract guard (spec §5.7): deny-only preconditions on write/edit/apply_patch, in the
 // style of DSH's fs-observation-policy — the action fails before it happens and
 // the one-line message names the recovery. Rules R1 (undeclared module),
 // R3 (candidate without a judge review at this revision), R5 (knowledge entry
@@ -193,7 +193,7 @@ export function apply(ctx, config = {}) {
   // ── ref_status ────────────────────────────────────────────────────────────
   if (enabled.has('status')) register({
     name: 'ref_status',
-    description: 'Report the RE-Framework toolchain status: session workspace, resolved framework repository, python availability, installed framework modules, and the ref-* skills visible to the current session.',
+    description: 'Report the RE-Framework toolchain status: session workspace, resolved framework repository, python availability, installed framework modules, and the ref-* skills visible to the current session. Use it at session start (or before blaming a missing skill/python) to confirm the toolchain is intact.',
     parameters: {
       type: 'object',
       properties: {},
@@ -244,7 +244,7 @@ export function apply(ctx, config = {}) {
   // ── ref_merge_index ───────────────────────────────────────────────────────
   if (enabled.has('merge_index')) register({
     name: 'ref_merge_index',
-    description: 'Merge .artifacts/**/index-entry.yaml fragments into the root .artifacts/index.yaml via scripts/merge_index.py (core.artifact §5.1). Conflicts are reported but never silently overwritten.',
+    description: 'Merge .artifacts/**/index-entry.yaml fragments into the root .artifacts/index.yaml via scripts/merge_index.py (core.artifact §5.1). Conflicts are reported but never silently overwritten. Use it after parallel workers have written fragments and before reading the root index; the Lead is the only writer.',
     parameters: {
       type: 'object',
       properties: {
@@ -271,7 +271,7 @@ export function apply(ctx, config = {}) {
   // ── ref_init ──────────────────────────────────────────────────────────────
   if (enabled.has('init')) register({
     name: 'ref_init',
-    description: 'Create the RE-Framework project skeleton in a directory: .artifacts/index.yaml (empty schema), .investigations/, knowledge/INDEX.md + builtin/ + discovered/errors/. Existing files are never overwritten.',
+    description: 'Create the RE-Framework project skeleton in a directory: .artifacts/index.yaml (empty schema), .investigations/, knowledge/INDEX.md + builtin/ + discovered/errors/. Existing files are never overwritten. Use it once when a project has no skeleton yet (no .artifacts/ or knowledge/INDEX.md); do not re-run it on a populated workspace.',
     parameters: {
       type: 'object',
       properties: {
@@ -324,7 +324,7 @@ export function apply(ctx, config = {}) {
   const guardPath = (() => {
     try { return process.getBuiltinModule('node:path') } catch (error) { return undefined }
   })()
-  const GUARDED_TOOLS = new Set(['write', 'edit'])
+  const GUARDED_TOOLS = new Set(['write', 'edit', 'apply_patch'])
   const bypassedAgents = new WeakSet()
   let bypassedAnonymous = false
 
@@ -357,16 +357,43 @@ export function apply(ctx, config = {}) {
     return guardPath.relative(cwd, guardPath.resolve(cwd, String(filePath))).replace(/\\/g, '/')
   }
 
+  // apply_patch carries one patch string whose headers name the files; added
+  // lines (`+…`) are the content being written. A `Move to:` header makes the
+  // destination a target of its own (the move writes there too).
+  function patchTargets(input) {
+    const targets = []
+    let current
+    for (const line of String(input || '').split(/\r?\n/)) {
+      let m = /^\*\*\* (?:Add|Update|Delete) File:\s*(.+?)\s*$/.exec(line)
+      if (m) { current = { path: m[1], content: '', moveTo: undefined }; targets.push(current); continue }
+      m = /^\*\*\* Move to:\s*(.+?)\s*$/.exec(line)
+      if (m && current) { current.moveTo = m[1]; continue }
+      if (current && line.startsWith('+')) current.content += line.slice(1) + '\n'
+    }
+    const out = []
+    for (const target of targets) {
+      out.push({ path: target.path, content: target.content })
+      if (target.moveTo) out.push({ path: target.moveTo, content: target.content })
+    }
+    return out
+  }
+
   function contractGuard(exec) {
     try {
       if (!GUARDED_TOOLS.has(exec.name)) return undefined
       const args = exec.arguments || {}
-      const filePath = args.file_path
-      if (typeof filePath !== 'string' || filePath === '') return undefined
       const cwd = sessionCwd(exec)
       const state = guardState(cwd)
       if (state === undefined) return undefined
-      const relative = relativeTo(cwd, filePath)
+
+      const targets = exec.name === 'apply_patch'
+        ? patchTargets(typeof args.input === 'string' ? args.input : '')
+        : (typeof args.file_path === 'string' && args.file_path !== ''
+            ? [{ path: args.file_path,
+                 content: typeof args.content === 'string' ? args.content
+                   : (typeof args.new_string === 'string' ? args.new_string : '') }]
+            : [])
+      if (targets.length === 0) return undefined
 
       if (process.env.REF_GUARD === 'off') {
         const key = exec.agent
@@ -382,44 +409,47 @@ export function apply(ctx, config = {}) {
         return undefined
       }
 
-      const match = /(?:^|\/)\.artifacts\/modules\/([^/]+)\//.exec(relative)
-      const moduleId = match ? match[1] : undefined
       const known = new Set(state.modules.map((entry) => entry && entry.id))
-      const content = typeof args.content === 'string' ? args.content
-        : (typeof args.new_string === 'string' ? args.new_string : '')
 
-      // R1 - an artifact must land in a declared module (or in unassigned/).
-      if (moduleId !== undefined && !known.has(moduleId)) {
-        guardAudit(cwd, { event: 'deny', code: 'REF_MODULE_UNDECLARED', tool: exec.name, path: relative })
-        return 'REF_MODULE_UNDECLARED: module "' + moduleId + '" is not declared'
-          + ' - run ref_modules derive (or write under .artifacts/unassigned/), then retry'
-      }
+      for (const target of targets) {
+        const relative = relativeTo(cwd, target.path)
+        const match = /(?:^|\/)\.artifacts\/modules\/([^/]+)\//.exec(relative)
+        const moduleId = match ? match[1] : undefined
+        const content = target.content
 
-      // R3 - candidate/confirmed needs a judge review recorded for this revision.
-      const isYaml = relative.endsWith('.yaml') || relative.endsWith('.yml')
-      const isReviewFile = relative.includes('/reviews/')
-      if (moduleId !== undefined && isYaml && !isReviewFile
-        && /status:\s*(candidate|confirmed)/.test(content)) {
-        const module = state.modules.find((entry) => entry && entry.id === moduleId)
-        const reviews = (module && module.reviews) || []
-        const revision = String(state.revision)
-        if (!reviews.includes(revision)) {
-          guardAudit(cwd, { event: 'deny', code: 'REF_REVIEW_MISSING', tool: exec.name,
-            path: relative, revision: state.revision })
-          return 'REF_REVIEW_MISSING: module "' + moduleId + '" has no judge review at revision '
-            + revision + ' - invoke core-judge (scope module:' + moduleId + '), then retry'
+        // R1 - an artifact must land in a declared module (or in unassigned/).
+        if (moduleId !== undefined && !known.has(moduleId)) {
+          guardAudit(cwd, { event: 'deny', code: 'REF_MODULE_UNDECLARED', tool: exec.name, path: relative })
+          return 'REF_MODULE_UNDECLARED: module "' + moduleId + '" is not declared'
+            + ' - run ref_modules derive (or write under .artifacts/unassigned/), then retry'
         }
-      }
 
-      // R5 - knowledge entries must stay reviewable at the index level.
-      if (exec.name === 'write' && relative.startsWith('knowledge/discovered/')
-        && relative.endsWith('.md')) {
-        const missing = ['signature', 'verdict', 'lesson', 'status']
-          .filter((key) => !new RegExp('^' + key + ':', 'm').test(content))
-        if (missing.length > 0) {
-          guardAudit(cwd, { event: 'deny', code: 'REF_KB_FRONTMATTER', tool: exec.name, path: relative })
-          return 'REF_KB_FRONTMATTER: knowledge entry missing front-matter: ' + missing.join(', ')
-            + ' - add them, then retry'
+        // R3 - candidate/confirmed needs a judge review recorded for this revision.
+        const isYaml = relative.endsWith('.yaml') || relative.endsWith('.yml')
+        const isReviewFile = relative.includes('/reviews/')
+        if (moduleId !== undefined && isYaml && !isReviewFile
+          && /status:\s*(candidate|confirmed)/.test(content)) {
+          const module = state.modules.find((entry) => entry && entry.id === moduleId)
+          const reviews = (module && module.reviews) || []
+          const revision = String(state.revision)
+          if (!reviews.includes(revision)) {
+            guardAudit(cwd, { event: 'deny', code: 'REF_REVIEW_MISSING', tool: exec.name,
+              path: relative, revision: state.revision })
+            return 'REF_REVIEW_MISSING: module "' + moduleId + '" has no judge review at revision '
+              + revision + ' - invoke core-judge (scope module:' + moduleId + '), then retry'
+          }
+        }
+
+        // R5 - knowledge entries must stay reviewable at the index level.
+        if ((exec.name === 'write' || exec.name === 'apply_patch')
+          && relative.startsWith('knowledge/discovered/') && relative.endsWith('.md')) {
+          const missing = ['signature', 'verdict', 'lesson', 'status']
+            .filter((key) => !new RegExp('^' + key + ':', 'm').test(content))
+          if (missing.length > 0) {
+            guardAudit(cwd, { event: 'deny', code: 'REF_KB_FRONTMATTER', tool: exec.name, path: relative })
+            return 'REF_KB_FRONTMATTER: knowledge entry missing front-matter: ' + missing.join(', ')
+              + ' - add them, then retry'
+          }
         }
       }
       return undefined

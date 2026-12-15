@@ -126,6 +126,38 @@ check('guard registered', typeof guard === 'function')
   rmSync(root, { recursive: true, force: true })
 }
 
+// apply_patch carries the same contracts (2026-12-15): its headers name the
+// files and its `+` lines are the content, so R1/R3/R5 must hold there too.
+{
+  const root = project()
+  const patch = (path, body) => `*** Begin Patch\n*** Add File: ${path}\n${body}\n*** End Patch`
+  const r1 = guard(exec(root, 'apply_patch', {
+    input: patch(join(root, '.artifacts', 'modules', 'beta', 'a.yaml'), '+name: A'),
+  }))
+  check('R1 denies undeclared module via apply_patch',
+    typeof r1 === 'string' && r1.startsWith('REF_MODULE_UNDECLARED:'), String(r1))
+  const r3 = guard(exec(root, 'apply_patch', {
+    input: patch(join(root, '.artifacts', 'modules', 'alpha', 'a.yaml'), '+status: candidate'),
+  }))
+  check('R3 denies candidate via apply_patch',
+    typeof r3 === 'string' && r3.startsWith('REF_REVIEW_MISSING:'), String(r3))
+  const r5 = guard(exec(root, 'apply_patch', {
+    input: patch(join(root, 'knowledge', 'discovered', 'note.md'), '+# note'),
+  }))
+  check('R5 denies missing front-matter via apply_patch',
+    typeof r5 === 'string' && r5.startsWith('REF_KB_FRONTMATTER:'), String(r5))
+  const ok = guard(exec(root, 'apply_patch', {
+    input: `*** Begin Patch\n*** Add File: ${join(root, '.artifacts', 'modules', 'alpha', 'b.yaml')}\n+name: B\n+status: draft\n*** End Patch`,
+  }))
+  check('apply_patch in a declared module passes', ok === undefined, String(ok))
+  const moved = guard(exec(root, 'apply_patch', {
+    input: `*** Begin Patch\n*** Update File: ${join(root, '.artifacts', 'modules', 'alpha', 'c.yaml')}\n*** Move to: ${join(root, '.artifacts', 'modules', 'ghost', 'c.yaml')}\n x\n*** End Patch`,
+  }))
+  check('R1 denies Move to an undeclared module',
+    typeof moved === 'string' && moved.startsWith('REF_MODULE_UNDECLARED:'), String(moved))
+  rmSync(root, { recursive: true, force: true })
+}
+
 // Self-rescue: REF_GUARD=off allows and audits.
 {
   const root = project()
