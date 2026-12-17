@@ -159,7 +159,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 
 ## 3. Anchorlaw 四接口面引用
 
-本框架的验证/执行/集成语义**不自行维护**，全部引用 [Anchorlaw Protocol v0.28.6](https://github.com/unknowbug/anchorlaw)（MIT；protocol spec v0.28 + 2026-12-14 的 0.28.6），保持单一事实源：
+本框架的验证/执行/集成语义**不自行维护**，全部引用 [Anchorlaw Protocol v1.0.0](https://github.com/unknowbug/anchorlaw)（MIT；protocol spec v1.0 + 2026-12-17 的 1.0.0），保持单一事实源：
 
 | 接口面 | Anchorlaw 章节 | 本框架的使用方式 |
 |--------|---------------|-----------------|
@@ -169,7 +169,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 | **Host（宿主）** | §16 Host Integration Contract | AGENTS.md 作为宿主集成点：触发表注册、confirm hook（confirmed 仅人类授予）、产物契约（落盘 + 索引更新）；hosts 自供执行者（本框架用 core.worker/core.judge）；**input-contract 确认标准（v0.14 泛化，§16.1）**——协议中立：input contract 仅在**语义收敛**后算 confirmed（v0.13 的 RE handover 表述已泛化为 semantic convergence，不再点名 RE framework）；**输入契约分层（v0.14）**：契约 = 需求 + 技术约束规范（facts），架构设计在流水线 stage 1 产出；三协议（requirements / Anchorlaw / RE）独立可操作 |
 
 **与 Anchorlaw 的版本同步契约**：本框架对 Anchorlaw 为**协议引用**（单一事实源），升级时对照其 changelog 核对引用条款：
-- 当前引用基线：**Anchorlaw v0.28.6**（protocol v0.28 + 0.28.6；2026-12-14 升级核对：两处 FIX——扫描计数与解释器探测）
+- 当前引用基线：**Anchorlaw v1.0.0**（protocol v1.0 + 1.0.0；2026-12-17 升级核对：结构性修订——§15.7 self-loop / §15.8 design-rationale audit / §15.9 failure-impact assessment；核心条款未变；本框架 3.1.0 采纳 §15.8 轻量映射，§15.7 暂缓）
 - 已知同源双写：本框架 §4.5 执行强制链 ↔ Anchorlaw §15.4 judge institutionalization（同一批实战反馈双侧落地）——升级 Anchorlaw 时须对照其 changelog 同步核对
 - 已知同源双写（v0.17 新增）：v0.17 变更触发点含「§12 challenge（Reasonix/Go audit）」——parse-error 分类修正 + 注释类语言降级声明由 RE 生态反馈回流协议；升级核对时关注此类回流
 - v0.16/v0.17 引用条款核对（2026-08-14）：§5/§9/§12/§13/§14/§15/§16 全部保留，无语义冲突；v0.16 = Go/Java 注释类语言注册 + Rust 明确不支持（设计决策）；v0.17 = parse-error 工具级标记（INFO，非 P1-P6）+ 注释类语言（C++/Go/Java）仅注解提取、P1-P6 不映射 + P7-P10 可靠性风险模式（LIFECYCLE/STATE_MACHINE/PATH-COORDINATION/COMPLEXITY，语言无关定义，Level 1 不要求）
@@ -204,6 +204,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 - 人工 HOOK 收窄（2026-12-12）与 Anchorlaw §16.1 的关系：**不冲突**——§16.1 规定的是 input contract 「什么算 confirmed」（语义收敛后才算），以及 confirmed 只能由人类授予；本框架收窄的是「**何时框架主动要求人类**」，不改变 confirmed 的定义与授予主体。两者正交：裁决权仍独占于人类，只是不再每轮索要
 - v0.28.5 引用条款核对（2026-12-13，Anchorlaw commit `64ee4a3`）：**FIX 释放，protocol v0.28 不变**——**扫描器 CLI 自报数量失真**：`Total: N defensive patterns (across M files)` 里的 `M` 来自 `len(results)`，而 `results` 只含**产生了 finding 的文件**；一个目录若全部干净，就打印成 `across 0 files`，与 0.26.2 的 `[NO SCAN]` 同一失效形态（假绿：看起来像「没分析」却也像「干净」）。修：新增 `_scanned_count()` 走**与 `scan_directory` 同一个 `iter_python_files` 迭代器**独立计数；`scanned == 0` 时打印 `[NO SCAN] no scannable files — the scanner parses .py only`，不再给 PASS。→ 本框架：`swe-guide` 已有该纪律（「报告里的『扫了 N 个文件』须与真正解析的集合同源」），无需改正文
 - v0.28.6 引用条款核对（2026-12-14，Anchorlaw commit `afd2976`）：**FIX 释放**——**工具插件解释器探测**：原先把 `python` 解析一次并缓存，PEP 668 系统下 `python` 存在却 import 不了 → 四个 `anchorlaw_*` 工具全报 `ModuleNotFoundError`，明明仓库里有能用的 `.venv`。修：按 workspace 解析，顺序 `.venv/bin/python`（Windows `.venv\Scripts\python.exe`）→ `python` → `python3`，**每个候选都先跑一次真实 import 才被接受**（与同类 selfcheck 脚本的 `pick_python()` 同判据：存在性不够，必须能导入）。→ 本框架：`re-framework-tools.js` 的 `python`→`python3` 回退（2026-11 已修）**不需要模块 import**，本次不采用 venv 优先探测；record 作后续若 `ref_*` 需要第三方依赖时的先例
+- v1.0.0 引用条款核对（2026-12-17，Anchorlaw commits `191d1c7`/`da02718`/`6ff050f`/`5c334c2`/`b69f8ac`）：**结构性大版本（v0.28 → v1.0）**。逐节 diff：§1–§7、§9、§12–§14 **未变**；§15.1–§15.6 文本未变；仅 §8 Maturity（+3 行）、§10 Versioning（当前版本 v1.0）、§11 audit（+3 行）、§15（新增 **§15.7 Self-loop Execution Profile**、**§15.8 Design-Rationale Audit**、**§15.9 Failure-Impact Assessment**）、§16.1（+可选 Autonomy capability 行）有变化。核心三定律 / anchor 语义 / 扫描模式 / §15.4 权威结构不变。**本框架采纳**：§15.8 轻量映射（§5.10：组件 boundaries / scope_paths / rationale / rationale_digest + deviation record + judge 机械观测）；**§15.7 暂缓**（RE 与 Anchorlaw 的循环边界不同，保留会话内循环 + §9.4 证据饱和 retry cap）；§15.9 不采纳（可选）。**§15.8 digest 只用于构造域（swe）**：正向 spec 批准后可冻结；逆向域（re-binary/re-code）不填——组件结构随证据演化，不能预知。
 - 检查动作（§14.7 引用完整性的本框架实例）：Anchorlaw 发新版本后，重新 `git grep 'v0\.[0-9]'` 本仓库，核对**版本时效 / 条款号是否仍存在 / anchor 是否可解析**（可判定层）；**语义兼容性不机械尝试**（不可判定），**历史归档不改写**
 - 复核记录（2026-08-14，Anchorlaw HEAD `4931a1c`）：协议仍 **v0.17**（无新协议版本，基线不变）；HEAD 新增提交均为 dsh 适配层演进——`project-level install mode`（`-Project` 参数，Reasonix 式项目级技能部署到 `<dir>/.dsh/skills/`，借鉴本框架部署思路）+ `anchor.maintain` 正文修正（移除易变测试计数，不在本框架 swe 路由表内）——均不影响本框架引用条款
 
@@ -271,9 +272,10 @@ Phase 3: 审查（judge 角色，subagent）
 - **编程任务**：实现（写码/重构）→ subagent（每个 Worker 一份 Work Order：组件范围 + 验收判据 + 可写范围）；验证/验收 → 主会话（按判据独立执行）。小改（单文件、单函数）主会话可直接完成——委派开销大于收益时默认主会话做。
 - **混合任务**（如"逆向 API 并复刻其行为"）：按子任务类型分别路由。
 
-**与 Anchorlaw v0.28.6 对齐**：Anchorlaw §15.1（v0.10 起）把编程定义为 Judge 驱动流水线——主会话持验收判据、派发 Scout/Worker 并裁决；§15.3 明确模块实现以 subprocess 运行（"the v0.8 principle … is superseded in v0.10 by the Judge-driven pipeline"）。本框架与之对齐：
+**与 Anchorlaw v1.0.0 对齐**：Anchorlaw §15.1（v0.10 起）把编程定义为 Judge 驱动流水线——主会话持验收判据、派发 Scout/Worker 并裁决；§15.3 明确模块实现以 subprocess 运行（"the v0.8 principle … is superseded in v0.10 by the Judge-driven pipeline"）。本框架与之对齐：
 - **构造域（swe）**：input contract → implementation spec（Anchorlaw stage 1，Scout 起草、Judge 批准）→ **组件图 = stage 2 的 module breakdown（主会话，§5.9）** → Workers 按组件实现 → 主会话验收 / judge 审查。
 - **探索域（re-binary / re-code）**：Anchorlaw 域外（§15.1 域收窄）——由本框架自理：subagent 勘探/分析，主会话做组件分解与结构决策（§4.2）并执行环境敏感命令；探索收敛后按 §16.1 input-contract 确认标准产出 confirmed input contract。
+- 本框架在 §5.10 以**轻量映射**采纳 Anchorlaw v1.0 **§15.8**（组件设计理由 + 偏离披露，仅构造域 digest 冻结）；**§15.7** 自循环执行档暂缓（保留会话内循环 + §9.4 证据饱和 retry cap）；§15.9 不采纳。
 
 > **修订记录（2026-12-17）**：2026-08-08（`eeebff9`）曾以"隔离执行阻断迭代（无编译/运行闭环）"为据把 swe 定为"主会话为主 / subagent 仅隔离审查"；v2.0 撤销——DSH 上 subagent 与主会话同预设同工具（可自行编译/运行/调试），该前提不成立；Anchorlaw v0.10 起 Worker=模块实现即协议默认。旧措辞中的禁令式表述一并移除。
 
@@ -643,6 +645,10 @@ components:
     artifact_dirs: [<.artifacts/modules/<id>/… 相对路径>]
     work_orders: [<work-order-id>]
     status: draft|candidate|confirmed
+    boundaries: [<不做 / 不保证 …>]        # 可选（§5.10）
+    scope_paths: [<相对路径>]              # 可选（§5.10）；组件拥有的代码路径
+    rationale: <为什么存在 + 备选>         # 可选（§5.10）
+    rationale_digest: <sha256 hex>         # 可选（§5.10）；仅构造域冻结
 ```
 
 **职责边界**：主会话做**组件分解与结构规划**（职责、契约、不变量、边界、产物落点、Work Order 分配、验收判据），输入是 **subagent 的产物**（class.yaml / function.yaml / 结论）——不直接解读原始数据（§4.2）；Worker 按组件实现；judge 审「组件边界/契约是否被破坏」。
@@ -652,6 +658,36 @@ components:
 **门禁 G10**（`scripts/target_modules.py verify`，fail-closed）：component id 模块内唯一；`kind`/`status`/`evidence.status` 取值合法；`evidenced` 必须带 refs；`provides` 全局唯一（跨模块）；`requires` 可解析（同模块/其他模块组件 provides，或模块级 provides）；`artifact_dirs` 必须位于该模块产物目录下。
 
 **修订语义**：组件是规划产物（与 §5.7 同一 `revision`）；模块边界/归属变更走 §5.7 的 plan/apply；组件增删改直接编辑 `components[]`（保持 revision 不变——revision 只跟踪归属/边界）。
+设计理由（boundaries/scope_paths/rationale/digest）与偏离披露见 **§5.10**。
+
+### 5.10 设计理由与偏离披露（§15.8 轻量映射，v3.1.0，2026-12-17）
+
+**range**：本框架在 **swe（Anchorlaw 构造域）** 采纳 Anchorlaw v1.0 **§15.8** 的**偏离披露**语义（不审计必要性、不新增硬门禁）；**逆向域**（re-binary / re-code）组件图**不填**这几个可选字段。**理由**：逆向对象的组件结构只能随证据逐步显现，不能一开始冻结；但**已声明的组件边界在实现期应当被遵守**——明确有边界的组件才是好设计，不得无休止越界。
+
+**组件可选字段**（§5.9 `components[]` 上追加，均可空）：
+
+| 字段 | 含义 |
+|------|------|
+| `boundaries: [<…>]` | 明确**不做**什么、不保证什么（§15.8 `boundaries`） |
+| `scope_paths: [<path>]` | 组件拥有的代码路径（project-relative、无 `..`、非绝对路径；与 Work Order `write_scopes` 配合） |
+| `rationale: <text>` | 为什么需要这个组件 + 考虑过哪些替代方案（§15.8 `rationale`） |
+| `rationale_digest: <sha256 hex>` | **仅构造域（swe）**：批准时冻结的设计理由摘要。摘要 = 规范化 JSON 的 sha256：`json.dumps({responsibility, invariants, boundaries, provides, requires, scope_paths, rationale}, ensure_ascii=False, sort_keys=True, separators=(',',':'))`（缺省按 `''`/`[]` 归一）；存在 digest 时，这些字段的任何改动都属于**设计理由修订**，须走 Phase 0 / stage-1 重审并更新 digest。**逆向域不填**（结构随证据演化，见上） |
+
+**偏离披露（deviation record，MUST）**：实现期任何超出已声明理由的变更（六维之一：`responsibility` / `interface` / `dependency` / `boundary` / `invariant` / `scope`）必须落一条 deviation record 到 `.artifacts/modules/<id>/deviations/<work-order-id>.md`（front-matter；模板 `templates/deviation-record.yaml`）：
+
+```yaml
+rationale_id: <component-id>
+dimension: responsibility | interface | dependency | boundary | invariant | scope
+observed_change: <一句话 + 证据定位>
+evidence: <diff / command / result 路径>
+disposition: within-rationale | requires-spec-amendment | scope-change
+```
+
+没有 deviation record 的越界改动 = **`undeclared-design-deviation`**（judge 驳回项）。
+
+**机械观测（judge 输入，不是全局硬门禁）**：judge 的三源核对（交付快照 + git diff + 验证记录）对照组件 `scope_paths` / `provides`（公开符号面）/ `requires`（依赖方向）/ `boundaries`：越出 scope_paths、改公共符号、新增依赖方向 → 先看有没有 deviation record。局部 hints（pass-through shell / 单实现接口 / 零引用抽象）**只是 review 提示，不是 FAIL**；**组件必要性不可机械审计**（§15.8 non-goal）。G10 只校验字段形状、`scope_paths` 合法性与 `rationale_digest` 一致性（有 digest 时）。
+
+**职责**：设计理由的修订属于阶段重审（Phase 0 架构批准 / Anchorlaw stage-1 spec 批准），worker 不得在实现期自行改理由；judge 审**披露与可追溯性**，不是设计质量。
 
 ## 6. 知识库生长机制
 
@@ -696,7 +732,7 @@ components:
 
 - **禁止 `-FIX` / `-fix` 后缀**：semver 把它读作预发布标记，排序**低于** `X.Y`，与"修复版更高"的意图相反；FIX 只用第三位数字表达（`2.14.0` → `2.14.1`）。
 - 每个发布在 `CHANGELOG.md` 留一行；Z 释放只列修复，不宣称协议变化；协议版本变化单独记录（§3 引用基线 + spec 新文件 + 引用完整性核对）；增量条款在 § 标题记日期。
-- **与 Anchorlaw 的对应**：RE 的协议文档是 **v2 单文件**，故 `X.Y` 不直接等于 Anchorlaw 的协议版本；对应关系是 **RE 协议 v2 ↔ Anchorlaw 引用基线**（当前 v0.28.6）。两侧独立演进，任一侧升版都在 §3 登记并跑引用完整性核对。
+- **与 Anchorlaw 的对应**：RE 的协议文档是 **v2 单文件**，故 `X.Y` 不直接等于 Anchorlaw 的协议版本；对应关系是 **RE 协议 v2 ↔ Anchorlaw 引用基线**（当前 v1.0.0）。两侧独立演进，任一侧升版都在 §3 登记并跑引用完整性核对。
 
 ### Fan-out 并行
 
@@ -747,6 +783,7 @@ components:
 | 执行模型/职责边界（§4.1-4.2，v1 时代） | **VERIFIED 于当时宿主** | 逆向下「主会话只执行不解读」经实战验证；swe「主会话为主」的宿主前提（无编译闭环）在 DSH 不成立 |
 | 执行模型重开（§4.1-4.2，v2.0） | **CONJECTURE** | 实现 subagent 为主 / 验证主会话为主 / 主会话组件分解——待实战验证（DSH 子代理同预设同工具，闭环可行） |
 | 组件图（§5.9） | **CONJECTURE** | 机读组件图 + G10 门禁；尚无实战数据 |
+| 设计理由与偏离披露（§5.10，Anchorlaw §15.8 轻量映射） | **CONJECTURE** | 3.1.0 新增：组件 boundaries/scope_paths/rationale/digest + deviation record；G10 校验形状与 digest；judge 观测偏离；待实战 |
 | 命令委托（§4.3） | **VERIFIED（实战项目实证）** | 临时手动版（worker 下模板 → 主会话执行不解读 → worker 解读）实测「效果可行」；框架级契约本次正式化 |
 | judge 三源核对 | **VERIFIED（实战项目实证）** | 审查基于过期快照导致 64 位误报 → 三源核对落地后消除 |
 | retry cap 区分 | **VERIFIED** | 用户明确拍板：≤3 只约束逆向假设验证轮次，工程修复不计数 |

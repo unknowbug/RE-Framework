@@ -23,6 +23,7 @@ whenToUse: 需要隔离分析/解读原始数据或阶段产物，或按组件 W
 2. **分析**：按任务类型加载领域动作 skill 作操作手册执行精确分析
 3. **产出**：`.artifacts/` 产物（draft）+ 按工作单回填 producer + 附 retry 轮次与自检声明；**不写根 `index.yaml`**（可交 `index-entry.yaml` 片段，Lead 统一合并）
 4. **实现（编程任务）**：按组件 Work Order（spec §5.9 的 `components[]` + 验收判据 + 可写范围）实现/重构代码——在自身上下文里完成 **写→编译→运行→调试** 闭环，交付前过 §4.4 自检清单，交付代码 + 自测记录（命令 + 输出摘要）
+5. **偏离披露**：改动超出组件已声明理由（spec §5.10：responsibility / interface / dependency / boundary / invariant / scope 任一维）时，落 deviation record 到 `.artifacts/modules/<id>/deviations/<work-order-id>.md`（模板 `templates/deviation-record.yaml`）；越界未披露 = `undeclared-design-deviation`
 
 ## 操作手册（按任务类型加载领域动作 skill）
 

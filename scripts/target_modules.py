@@ -453,6 +453,21 @@ def cmd_derive(project, hints_path=None):
 
 # ── verify (G1-G10) ───────────────────────────────────────────────────────────
 
+def component_rationale_digest(comp):
+    """Canonical sha256 of a component rationale record (spec §5.10)."""
+    payload = {
+        'responsibility': comp.get('responsibility') or '',
+        'invariants': comp.get('invariants') or [],
+        'boundaries': comp.get('boundaries') or [],
+        'provides': comp.get('provides') or [],
+        'requires': comp.get('requires') or [],
+        'scope_paths': comp.get('scope_paths') or [],
+        'rationale': comp.get('rationale') or '',
+    }
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(raw).hexdigest()
+
+
 def verify(project, data=None):
     data = data or load_map(project)
     failures, warnings = [], []
@@ -608,6 +623,23 @@ def verify(project, data=None):
                     failures.append(f'G10 component "{mid}/{cid}": artifact_dir "{ad}" escapes the module artifact dir')
             if c.get('requires') is not None and not isinstance(c.get('requires'), list):
                 failures.append(f'G10 component "{mid}/{cid}": requires must be a list')
+            # §5.10 design-rationale fields (optional): shape + digest consistency when present
+            for key in ('boundaries', 'scope_paths'):
+                val = c.get(key)
+                if val is not None and not isinstance(val, list):
+                    failures.append(f'G10 component "{mid}/{cid}": {key} must be a list')
+            if c.get('rationale') is not None and not isinstance(c.get('rationale'), str):
+                failures.append(f'G10 component "{mid}/{cid}": rationale must be a string')
+            sps = c.get('scope_paths')
+            for sp in (sps if isinstance(sps, list) else []) or []:
+                if not isinstance(sp, str) or sp.startswith('/') or '..' in sp.split('/'):
+                    failures.append(f'G10 component "{mid}/{cid}": scope_path "{sp}" must be relative without ..')
+            dig = c.get('rationale_digest')
+            if dig is not None:
+                if not isinstance(dig, str) or len(dig) != 64 or any(ch not in '0123456789abcdef' for ch in dig):
+                    failures.append(f'G10 component "{mid}/{cid}": rationale_digest must be a 64-char lowercase hex sha256')
+                elif dig != component_rationale_digest(c):
+                    failures.append(f'G10 component "{mid}/{cid}": rationale_digest mismatch (canonical rationale record changed without re-approval)')
             comp_entries.append((mid, cid, c))
     for mid, cid, c in comp_entries:
         rqs = c.get('requires')

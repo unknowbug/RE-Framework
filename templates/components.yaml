@@ -16,3 +16,8 @@ components:
     artifact_dirs: [classes/<Name>]   # 相对 .artifacts/modules/<module-id>/；必须留在模块产物目录内
     work_orders: [<work-order-id>]
     status: draft                     # draft|candidate|confirmed
+    # ── §5.10 设计理由与偏离披露（可选；仅构造域 swe 建议填，逆向域可空）──
+    boundaries: [<不做 / 不保证 …>]        # 明确不做/不保证什么
+    scope_paths: [<相对路径>]              # 组件拥有的代码路径（project-relative，无 ..）
+    rationale: <为什么存在 + 备选>         # 一句话理由 + 考虑过的替代
+    rationale_digest: <sha256 hex>         # 仅构造域：批准时冻结;摘要 = canonical JSON sha256（见 spec §5.10）

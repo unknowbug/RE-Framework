@@ -14,7 +14,7 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 
 任何工程任务（re-binary / re-code / swe 所有模块）开始实际分析**之前**，必须先过本 skill。
 
-## 交接结论验证（Phase 0 前置，MUST；2026-08-21 吸收 CoreSwap 提案 3.4.1，对齐 Anchorlaw v0.28.6 §16.3）
+## 交接结论验证（Phase 0 前置，MUST；2026-08-21 吸收 CoreSwap 提案 3.4.1，对齐 Anchorlaw v1.0.0 §16.3）
 
 接手交接文档（NEXT_SESSION/前次架构/台账）开工前：
 
@@ -54,6 +54,7 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 - Phase 0/规划阶段在主会话做组件分解：读 subagent 产物（class.yaml 等）→ 写 `.artifacts/target-modules.yaml` 各 module 的 `components[]`（machine-readable，模板 `templates/components.yaml`）：id/kind/职责/不变量/provides/requires/evidence/artifact_dirs/work_orders/status。
 - 组件图是 **Work Order 的依据**（一个组件 = 一份或一组 Work Order）；`python scripts/target_modules.py <project> verify` 的 **G10** 校验组件图。
 - 构造域（swe）内组件图对应 Anchorlaw stage 2 的 module breakdown（approved spec 之后、Worker 实现之前）。
+- 设计理由（spec §5.10，Anchorlaw v1.0 §15.8 轻量映射）：构造域（swe）可选填 `boundaries` / `scope_paths` / `rationale` / `rationale_digest`；`rationale_digest` 存在时理由字段的变更须走阶段重审（Phase 0 / stage-1；摘要 = canonical JSON sha256）。逆向域（re-binary / re-code）不填 digest——组件结构随证据演化。
 
 ## 工作单预置（Phase 0，spec §4.6）
 

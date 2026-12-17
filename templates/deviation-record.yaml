@@ -1,0 +1,11 @@
+# 偏离披露记录（spec §5.10 / Anchorlaw v1.0 §15.8）
+# 落点：.artifacts/modules/<module-id>/deviations/<work-order-id>.md
+# 触发：实现期任何超出已声明组件理由的变更（responsibility / interface / dependency / boundary / invariant / scope）
+# judge 只在三源核对（交付快照 + git diff + 验证记录）里对照 scope_paths / provides / requires / boundaries 使用；
+# 没有 deviation record 的越界改动 = undeclared-design-deviation（judge 驳回项）。
+rationale_id: <component-id>
+dimension: scope                 # responsibility | interface | dependency | boundary | invariant | scope
+observed_change: "<一句话 + 证据定位>"
+evidence: []
+#  - path: <diff / command / result 路径>
+disposition: requires-spec-amendment   # within-rationale | requires-spec-amendment | scope-change

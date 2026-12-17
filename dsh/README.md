@@ -74,4 +74,4 @@ dsh/
 
 - Python 3.x（脚本仅 stdlib；`merge_index.py` 需 PyYAML）
 - Node.js **≥ 24.22.3**（或 26.13.1；DSH 0.2.3-alpha.1 起的硬要求；`tests/*.mjs` 门禁与插件加载都跑在 Node 上）
-- 验证协议引用 [Anchorlaw v0.28.6](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现；swe 模块可选装 anchorlaw CLI）
+- 验证协议引用 [Anchorlaw v1.0.0](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现；swe 模块可选装 anchorlaw CLI）

@@ -226,6 +226,23 @@ def main():
     alpha['components'] = {'not': 'a list'}; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
     check('G10 rejects non-list components', any(f.startswith('G10') and 'components must be a list' in f for f in res['failures']), str(res['failures']))
 
+    rc_ = _copy.deepcopy(comp); rc_['boundaries'] = ['no network']; rc_['scope_paths'] = ['work/alpha']; rc_['rationale'] = 'keeps alpha together'
+    rc_['rationale_digest'] = tm.component_rationale_digest(rc_)
+    alpha['components'] = [rc_]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 accepts rationale fields with matching digest', not any(f.startswith('G10') for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(rc_); bad['rationale_digest'] = '0' * 64
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects rationale digest mismatch', any(f.startswith('G10') and 'digest mismatch' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(rc_); bad['scope_paths'] = ['../outside']; bad.pop('rationale_digest', None)
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects escaping scope_path', any(f.startswith('G10') and 'scope_path' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(rc_); bad['boundaries'] = 'not-a-list'; bad.pop('rationale_digest', None)
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects non-list boundaries', any(f.startswith('G10') and 'boundaries must be a list' in f for f in res['failures']), str(res['failures']))
+
     alpha['components'] = [comp]; tm.write_yaml(tm.map_path(PROJECT), data)
     res = tm.verify(PROJECT)
     check('G10 clean after restore', not any(f.startswith('G10') for f in res['failures']), str(res['failures']))

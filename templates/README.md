@@ -14,10 +14,11 @@
 | `noise_cards.json` | 噪声卡（失败反馈累积） | 引用 Anchorlaw §3 |
 | `agent-work-order.yaml` | 委派工作单（role/scope/deliverables/acceptance/stop/producer；Team 默认关） | spec §4.6 |
 | `components.yaml` | 组件图（`target-modules.yaml` 的 `components[]`：职责/契约/证据/产物落点；G10 校验） | spec §5.9 |
+| `deviation-record.yaml` | 偏离披露记录（§15.8 轻量映射：dimension/observed_change/evidence/disposition） | spec §5.10 |
 
 ## anchor 载体（验证层）
 
-本框架的验证协议继承 [Anchorlaw v0.28.6](https://github.com/unknowbug/anchorlaw)（不复制实现，协议引用）：
+本框架的验证协议继承 [Anchorlaw v1.0.0](https://github.com/unknowbug/anchorlaw)（不复制实现，协议引用）：
 - Python anchor 载体：`@anchor.test` / `@anchor.idk`（`anchorlaw` 包，或 `anchorlaw init` 生成的 stub）
 - 无 anchorlaw 安装时：装饰器自动降级为 no-op（Anchorlaw §2 Uninstall Guarantee）
 - 其他语言：Anchorlaw §13 三语言等价（Python 装饰器 / TS JSDoc / C++ 行注释）
