@@ -18,7 +18,7 @@
 
 - **任务路由**：二进制（.dll/.exe/汇编/IDA/Ghidra/vtable/RTTI/xref/脱壳）→ `re-binary`（`re-scout` → `re-lift`/`re-classify`/`re-trace`）；字节码/源码（.jar/.class/反混淆/mapping/mod 逆向）→ `re-code`（`recode-scout` → `recode-deobfuscate`/`recode-classmap`/`recode-behavior`）；编程（写/改/审代码、协议设计、开发、测试）→ `swe`（`swe-guide` → anchor-*，纯引用 Anchorlaw 已装技能/工具）；无法判断 → 询问用户目标格式。
 - **核心铁律**：置信度状态机（`confirmed` 仅用户拍板）、产物必须落盘（`.artifacts/` + `index.yaml`、`.investigations/`）、防幻觉（`@anchor.test` source 必填）、模块边界、上下文隔离。
-- **流程**：Phase 0 架构（`core-plan`，强制）→ Phase 1 勘探（scout）→ Phase 2 分析（worker）→ Phase 2.5 验证（Anchorlaw：全功能 test / degraded）→ Phase 3 审查（`core-judge`）→ **循环继续**（同一会话内自主推进；`ralph` 工具仅人类明确要求时使用）。人类只在 Judge 之后与 Lead **严重分歧且阻塞推进**时被升级；`confirmed` 只能由人类授予，但不再是每轮关卡。
+- **流程**：Phase 0 架构（`core-plan`，强制）→ Phase 1 勘探（scout）→ Phase 2 分析（worker）→ Phase 2.5 验证（Anchorlaw：全功能 test / degraded）→ Phase 3 审查（`core-judge`）→ **循环继续**（同一会话内自主推进）。人类只在 Judge 之后与 Lead **严重分歧且阻塞推进**时被升级；`confirmed` 只能由人类授予，但不再是每轮关卡。
 - **执行强制链**：judge/scout/fan-out/knowledge 四触发点（详见 SKILL-MAP §〇）。
 
 ## 二、维护（DSH 适配层）

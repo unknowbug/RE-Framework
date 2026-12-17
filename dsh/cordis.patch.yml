@@ -45,7 +45,7 @@
 
                 Run the enforcement chain at its mandated trigger points: scout MUST explore at the start of any "mechanism unclear" investigation (no direct single-point jumping); fan-out MUST parallelize when the decision tree forks into ≥2 mutually exclusive candidates (spawn subagents per branch, produce .bN candidates, never self-reason candidates one by one); judge MUST review before confirmed granting, before major direction changes, and at final delivery (three-source cross-check: artifacts snapshot + git HEAD/worktree diff + verification records), SHOULD review before candidate grants — judge opinions never change status themselves; knowledge MUST use subagent-drafted conclusions before writing conclusive docs/discovered entries (you only apply + verify).
 
-                Phase flow: Phase 0 architecture (core-plan, mandatory) → Phase 1 scout exploration → Phase 2 worker analysis → Phase 2.5 verification (Anchorlaw: full test / degraded declaration) → Phase 3 judge review → the loop continues in this session (goal tools / normal continuation) and results are archived. The host's `ralph` tool is ONLY for an explicit human request for a Ralph loop / fresh-agent iterative execution — do not call it otherwise. Human hooks (narrowed 2026-12-12): escalate to the human ONLY when, after the judge review, you and the judge disagree severely and you judge that the disagreement blocks progress — present the disagreement, both evidence sets, and your recommended ruling; halt with a mechanical signal and never inherit that state silently. Everything else inside the loop — direction changes, fan-out candidate comparison, repair iterations — runs autonomously (the Phase 0 architecture approval remains the one gate before the loop starts). `confirmed` is still granted ONLY by the human — it is the state machine's single entry point, not a per-round gate.
+                Phase flow: Phase 0 architecture (core-plan, mandatory) → Phase 1 scout exploration → Phase 2 worker analysis → Phase 2.5 verification (Anchorlaw: full test / degraded declaration) → Phase 3 judge review → the loop continues in this session (goal tools / normal continuation) and results are archived. Human hooks (narrowed 2026-12-12): escalate to the human ONLY when, after the judge review, you and the judge disagree severely and you judge that the disagreement blocks progress — present the disagreement, both evidence sets, and your recommended ruling; halt with a mechanical signal and never inherit that state silently. Everything else inside the loop — direction changes, fan-out candidate comparison, repair iterations — runs autonomously (the Phase 0 architecture approval remains the one gate before the loop starts). `confirmed` is still granted ONLY by the human — it is the state machine's single entry point, not a per-round gate.
 
                 Delegate scout/worker/judge/fan-out through the subagent tool for isolation; their working context must never enter your main session. Every delegation MUST carry a Work Order (templates/agent-work-order.yaml): role/phase/scope (module@revision or hypothesis)/inputs/deliverables (index_update: false)/acceptance/stop, plus a DSH name (<role>-<scope>) and a 3-5 word description; record the returned name as the artifact producer and judge it. Lead-only orchestration: subagents never exchange conclusions or artifacts with each other; index.yaml is written by you (the Lead) only; workers may emit index-entry fragments for you to merge; wait_agent waits inbox only — task changes never wake it, so send_message when a teammate must act. Agent Team is optional (base mounts it, default off): use tasks only for module partitions or long pipelines, never for fan-out; when Team is off or absent, the Work Order file is the task state. If you were started as a subagent, you are a leaf role: execute your Work Order and do not delegate further. Retry cap = evidence saturation (Anchorlaw §9.4): 3 consecutive rounds without new data-layer evidence (trace/probe) force a return to the data layer or human escalation; rounds producing new evidence reset the streak; engineering fixes do not count. Execution model (spec §4.1–4.2, v2.0): implementation (writing/refactoring code) is subagent-led — each Worker gets a Work Order with the component scope, acceptance criteria and write scope, and runs its own write→compile→run→debug loop plus the §4.4 self-check; verification and acceptance run in the main session against those criteria. Small edits (one file, one function) the main session may do directly. Reverse-engineering analysis is subagent-led (scout/worker/judge/fan-out) as well. The main session's standing duty is component decomposition and structural planning: maintain the machine-readable component map in .artifacts/target-modules.yaml (components[], spec §5.9) — responsibility, contracts (provides/requires), invariants, evidence status, artifact placement, Work Orders — for both forward development and reverse engineering; structure decisions ≠ raw-evidence interpretation (raw data/command output is interpreted by subagents).
 
@@ -138,88 +138,66 @@
                   tailChars: 1024
 
           # ── delegation (scout/worker/judge/fan-out run isolated via subagent) ────────
+          # 2026-12-17 宿主 0.3.0-rc.4（master）：workflow / ralph 工具与 workflowEngine 服务已移除；
+          # 依上游 standard preset 的做法把本组扁平化为三个顶层子代理行（不再用 cordis:group + isolate）。
 
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          # DSH 0.2.1-rc.3 removed the standalone `./list-agents` subpath export:
+          # the package's main entry now registers send_message, interrupt_agent
+          # AND list_agents together (upstream 4df09d37d5, "register shared
+          # control tools together"; guide
+          # docs/upgrade-guide/v0.2.1-rc.1/subagent-control-tools/guide.md §Migration 3).
+          # The old `tool-subagent-list-agents` row resolved to nothing
+          # (ERR_PACKAGE_PATH_NOT_EXPORTED) and broke the preset mount; `list_agents`
+          # stays available through the control row, exactly as upstream's own
+          # standard preset does (it deleted the same row).
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              # DSH 0.2.1-rc.3 removed the standalone `./list-agents` subpath export:
-              # the package's main entry now registers send_message, interrupt_agent
-              # AND list_agents together (upstream 4df09d37d5, "register shared
-              # control tools together"; guide
-              # docs/upgrade-guide/v0.2.1-rc.1/subagent-control-tools/guide.md §Migration 3).
-              # The old `tool-subagent-list-agents` row resolved to nothing
-              # (ERR_PACKAGE_PATH_NOT_EXPORTED) and broke the preset mount; `list_agents`
-              # stays available through the control row, exactly as upstream's own
-              # standard preset does (it deleted the same row).
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  # DSH 0.2.2-rc.1 disables `interrupt_agent` in the base bundle
-                  # and in every shipped preset (models interrupted subagents too
-                  # eagerly; messaging/wait/interrupt service APIs remain). Align
-                  # with that default; a project can re-enable it in its profile
-                  # patch: `- id: <preset row> config: { ..., interrupt: true }`.
-                  interrupt: false
+              # DSH 0.2.2-rc.1 disables `interrupt_agent` in the base bundle
+              # and in every shipped preset (models interrupted subagents too
+              # eagerly; messaging/wait/interrupt service APIs remain). Align
+              # with that default; a project can re-enable it in its profile
+              # patch: `- id: <preset row> config: { ..., interrupt: true }`.
+              interrupt: false
 
-              # DSH 0.2.x removed `backgroundMode` (every delegation is now a managed
-              # activation returning { kind: 'activation', subagentId }). Subagents
-              # mount THIS preset so they inherit the RE persona and ref_* tools.
-              # spawn supports agentPreset; the value MUST also be listed in
-              # allowedAgentPresets (tool-subagent/preset-selection.ts:29-30), and the
-              # provider must advertise capabilities.agentPreset.
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  agentPreset: re-framework
-                  allowedAgentPresets:
-                    - re-framework
+          # DSH 0.2.x removed `backgroundMode` (every delegation is now a managed
+          # activation returning { kind: 'activation', subagentId }). Subagents
+          # mount THIS preset so they inherit the RE persona and ref_* tools.
+          # spawn supports agentPreset; the value MUST also be listed in
+          # allowedAgentPresets (tool-subagent/preset-selection.ts:29-30), and the
+          # provider must advertise capabilities.agentPreset.
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              agentPreset: re-framework
+              allowedAgentPresets:
+                - re-framework
 
-              # fork does NOT advertise capabilities.agentPreset
-              # (subagent-fork-in-process/src/index.ts:63) and inherits the parent
-              # composition, so it must NOT carry agentPreset or allowedAgentPresets —
-              # setting either throws "independent agent preset".
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
+          # fork does NOT advertise capabilities.agentPreset
+          # (subagent-fork-in-process/src/index.ts:63) and inherits the parent
+          # composition, so it must NOT carry agentPreset or allowedAgentPresets —
+          # setting either throws "independent agent preset".
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
 
-              # ── 外部 agent 桥：本框架**不声明**（契约层禁止，非 disabled 开关）──────
-              #
-              # 2026-12-12 用户拍板（最小必要 + 供应链）：
-              #   · claude-code 桥 **永久禁止** —— 该厂商产业链（模型与 CC 工具）已有多次
-              #     投毒/不可信记录，RE 框架不为其承担产物责任。使用者若自行接回，产物
-              #     自负其责，且不得声称走 RE 框架验证。
-              #   · codex 桥 **本机不可验证**（外部 CLI 未安装、provider-managed spawn），
-              #     且此前一直 `disabled: true` —— 属死配置，按"不可执行即 FAIL"的既有
-              #     纪律移除（2026-12-12 用户拍板：**不设引入门槛**——不可验证即默认关闭；
-              #     用户若执意在自己的 profile 里打开，本框架不阻塞，后果自负）。
-              #
-              # 守卫：`tests/audit_known_regressions.mjs` 的
-              #   preset-no-external-agent-bridges（absent：subagent_codex / subagent_claude_code）
-
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
-
-              # Ralph loop 行保留（启用）：**宿主 tool:ralph 的提示段规定它只在人类明确要求
-              # 「Ralph loop / fresh-agent 迭代」时使用**，我们的 persona 与之一致——
-              # 「自主循环」指的是同一会话内继续（goal 工具 / 自然延续），不靠 ralph 驱动。
-              # 人类介入点（2026-12-12 收窄）：Judge 之后 Lead 与 Judge 严重分歧且阻塞推进才升级。
-              - id: tool-ralph
-                name: '@deepseek-ai/dsh-tool-ralph'
-                config:
-                  subagentProvider: spawn
-                  maxRounds: 64
+          # ── 外部 agent 桥：本框架**不声明**（契约层禁止，非 disabled 开关）──────
+          #
+          # 2026-12-12 用户拍板（最小必要 + 供应链）：
+          #   · claude-code 桥 **永久禁止** —— 该厂商产业链（模型与 CC 工具）已有多次
+          #     投毒/不可信记录，RE 框架不为其承担产物责任。使用者若自行接回，产物
+          #     自负其责，且不得声称走 RE 框架验证。
+          #   · codex 桥 **本机不可验证**（外部 CLI 未安装、provider-managed spawn），
+          #     且此前一直 `disabled: true` —— 属死配置，按"不可执行即 FAIL"的既有
+          #     纪律移除（2026-12-12 用户拍板：**不设引入门槛**——不可验证即默认关闭；
+          #     用户若执意在自己的 profile 里打开，本框架不阻塞，后果自负）。
+          #
+          # 守卫：`tests/audit_known_regressions.mjs` 的
+          #   preset-no-external-agent-bridges（absent：subagent_codex / subagent_claude_code）
 
           # ── remaining model-facing rows ─────────────────────────────────────────────
 

@@ -12,6 +12,11 @@
  *
  * 结构/文本级判据在本文件；行为级判据在 test_*.py / test_*.mjs 里（两边互补）。
  *
+ * 生命周期（2026-12-17）：守卫账本有上限 `GUARD_BUDGET`（新增前先退役过时的）与复核期限
+ * `REVIEW_BY`（到期 fail-closed，强制全表复核）。退役标准：已被现有 fail-closed 门禁覆盖，
+ * 或该事故已不可能再复现（宿主已删除对应机制）。
+
+ *
  * 用法: node audit_known_regressions.mjs [repoRoot]
  * 退出码: 0 全绿 / 1 有回归 / 2 守卫文件缺失（无法判定 = fail-closed）
  */
@@ -25,14 +30,8 @@ const REPO = process.argv[2] ?? resolve(HERE, '..', '..')
 /** 每条守卫：why 记录它从哪次事故来，避免"清理注释"时顺手把判据删掉。 */
 const GUARDS = [
   // ── DSH 上游漂移（2026-09-09 / 10-10 / 10-17 / 10-24）──────────────────
-  { id: 'cwd-prompt-variable', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '{{cwd}}',
-    why: '2026-10-10 DSH 0.2.x 删除 cwd 提示词变量；模板严格解析 → 会话组装期抛错' },
   { id: 'backgroundMode-key', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'backgroundMode',
     why: '2026-10-17 dsh-tool-subagent 已移除该键；Schemastery 静默忽略 → 死配置' },
-  { id: 'list-agents-subpath-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'tool-subagent-list-agents',
-    why: '2026-10-24 上游删除 ./list-agents subpath（ERR_PACKAGE_PATH_NOT_EXPORTED）' },
-  { id: 'working-directory-tool-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'tool-working-directory',
-    why: '2026-11-27 DSH 0.2.2-rc.3 删除 working_directory 工具与包；残留行会在加载时报 not found' },
   { id: 'engines-dsh-declared', kind: 'present', file: 'dsh/package.json', needle: '">=0.2.0 <0.4.0"',
     why: '兼容性必须由 engines.dsh fail-closed 判定；2026-12-12 起区间放宽到 <0.4.0 —— <0.3.0 只靠 prerelease 语义放过 0.3.0-alpha.x，0.3.0 稳定版会被整包拒绝' },
   { id: 'minimal-rows-time-context', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-time-context'",
@@ -49,6 +48,13 @@ const GUARDS = [
     why: '2026-12-15：apply_patch 是 DSH 多文件改动的首选工具，原先 GUARDED_TOOLS 只含 write/edit → R1/R3/R5 全可绕；守卫必须覆盖它' },
   { id: 'preset-no-codex-bridge', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'subagent_codex',
     why: '2026-12-12 用户拍板：codex 桥不可验证即默认关闭，不设引入门槛；用户执意在自己 profile 里打开，本框架不阻塞（产物自负其责）。本清单只保证 bundle 自身不声明它' },
+  // ── 宿主 0.3.0-rc.4（master）移除 workflow / ralph 工具（2026-12-17）──────────
+  { id: 'preset-no-workflow-ptc-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-workflow-ptc',
+    why: '2026-12-17 宿主删除 workflow 包（cfe24186a1）；残留行不可解析，preset 挂载失败' },
+  { id: 'preset-no-tool-workflow-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-tool-workflow',
+    why: '同上：tool-workflow 包已从宿主删除' },
+  { id: 'preset-no-tool-ralph-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-tool-ralph',
+    why: '同上：ralph 工具与包已从宿主删除' },
   // ── preset 行取舍：用户定位判定（2026-12-12），不是「技术上都行」──────────
   // 宿主 0.3 的 standard preset 有 6 个新工具行；只有 4 个属于本框架的方法论
   // 工作台（时间上下文 / 日程 / 组合内省 / 文档），另两个是宿主自身的插件运维能力。
@@ -180,6 +186,28 @@ function checkReferenceAlignment() {
 
 checkReferenceAlignment()
 
+// ── 守卫生命周期（2026-12-17 加入）：预算 + 复核期限 ────────────────────────
+// 防止回归守卫无限期积累：条目数不得超过 GUARD_BUDGET（新增前先退役过时条目）；
+// 到 REVIEW_BY 之后本门禁 fail-closed，强制对整本账做一次复核——
+// 删过时条目（被现有门禁覆盖 / 已不可能复现），余下的写明保留理由并上调日期。
+const GUARD_BUDGET = 44
+const REVIEW_BY = '2027-06-17'
+
+if (GUARDS.length > GUARD_BUDGET) {
+  failures.push({
+    id: 'guard-budget', kind: 'present', file: 'dsh/tests/audit_known_regressions.mjs', needle: 'GUARD_BUDGET',
+    message: `GUARDS.length=${GUARDS.length} > GUARD_BUDGET=${GUARD_BUDGET} —— 超预算：新增守卫前先退役过时的（被现有门禁覆盖 / 不再可能复现的）`,
+    why: '回归守卫账本必须有上限，否则无限积累',
+  })
+}
+if (Date.parse(new Date().toISOString().slice(0, 10)) > Date.parse(REVIEW_BY)) {
+  failures.push({
+    id: 'guard-review-due', kind: 'present', file: 'dsh/tests/audit_known_regressions.mjs', needle: 'REVIEW_BY',
+    message: `守卫账本已于 ${REVIEW_BY} 到期：复核 GUARDS —— 删过时条目，余下的写明理由并上调 REVIEW_BY`,
+    why: '守卫不得无限期存在：到期强制复核',
+  })
+}
+
 console.log(`  ${GUARDS.length + 1} known-regression guard(s) checked against ${REPO}`)
 for (const s of skipped) console.log(`  SKIP  ${s}`)
 
@@ -189,10 +217,10 @@ if (failures.length === 0) {
 }
 
 for (const f of failures) {
-  const what = f.kind === 'absent' ? `重新出现 "${f.needle}"` : `缺少 "${f.needle}"`
+  const what = f.message ?? (f.kind === 'absent' ? `重新出现 "${f.needle}"` : `缺少 "${f.needle}"`)
   console.log(`  REGRESS  ${f.id}`)
-  console.log(`           ${f.file}: ${what}`)
-  console.log(`           why: ${f.why}`)
+  console.log(`           ${f.file ? f.file + ': ' : ''}${what}`)
+  if (f.why) console.log(`           why: ${f.why}`)
 }
 console.log(`\n  ${failures.length} known regression(s) ❌`)
 process.exit(1)
