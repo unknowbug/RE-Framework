@@ -6,7 +6,7 @@ whenToUse: 二进制逆向需还原类/继承/vtable 结构时（RTTI/vtable/聚
 
 # re.classify — Class-identify（L2, subprocess）
 
-> Spec: engineering-framework-v1.md §5.2（class.yaml 通用 schema）
+> Spec: engineering-framework-v2.md §5.2（class.yaml 通用 schema）
 > Module: re-binary
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）
@@ -28,6 +28,10 @@ whenToUse: 二进制逆向需还原类/继承/vtable 结构时（RTTI/vtable/聚
 - `.artifacts/<binary>/classes/<Name>/class.yaml`（status: draft）
 - 每个识别出的方法 → `methods/<name>.yaml` + 可选的 Lift 还原（re.lift）
 - 更新 `.artifacts/index.yaml` 主索引
+
+## 与组件图的关系（spec §5.9）
+
+本 skill 的 class.yaml 与依赖图是主会话**组件图**（`target-modules.yaml` 的 `components[]`）的**证据来源**（`components[].evidence.refs`）；组件图由主会话写入（本 skill 只交付证据来源）。
 
 ## 函数→类迁移
 

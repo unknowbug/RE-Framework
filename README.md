@@ -1,4 +1,4 @@
-# RE-Framework v2
+# RE-Framework v3
 
 > **逆向工程 + 编程的通用工程方法论框架**，DeepSeek Harness（DSH）是唯一维护宿主。
 > 验证语义引用 [Anchorlaw Protocol v0.28.6](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
@@ -20,7 +20,7 @@ RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"�
 ## 核心机制
 
 - **证据优先**：`@anchor.test` 必须有可追溯 source（trace/memory/probe）；静态推断只能进 `@anchor.idk`。
-- **角色隔离**：scout / worker / judge / fan-out 都是 subagent；主会话只编排与执行，不替代分析或自审。
+- **角色隔离**：scout / worker / judge / fan-out 都是 subagent；主会话做**组件分解与结构规划**、验收与执行，不替代分析或自审。
 - **强制触发链**：judge（确认前/重大转向/收尾）、scout（机制未明）、fan-out（≥2 互斥假设）、knowledge（结论落盘）——预置在计划里，执行只核对。
 - **目标模块化**：模块来自构建文件/RTTI/命名空间等证据；产物、代码、知识按目标模块归位，修正走 plan→apply→rollback。
 - **协作契约**：每次委派携带 Work Order（范围/交付/验收/停止条件），Lead 单写根索引，任务完成 ≠ 结论确认。
@@ -69,7 +69,7 @@ RE-Framework/
 ├── AGENTS.md                  # DSH-first 索引（自动加载入口）
 ├── package.json               # DSH bundle 入口（Plugin Hub / npm 打包）
 ├── LICENSE                    # MIT
-├── spec/                      # 框架协议（§1-§9；§4.6 协作契约、§5.7 目标模块、§5.8 等价性阶梯）
+├── spec/                      # 框架协议（§1-§9；§4.6 协作契约、§5.7 目标模块、§5.8 等价性阶梯、§5.9 组件图）
 ├── dsh/                       # DSH 宿主适配层（唯一维护区）
 │   ├── skills/                # 17 个 ref-* 技能（单一事实源）
 │   ├── SKILL-MAP.md           # DSH 探测器：强初始化 / 路由 / Phase 0-3
@@ -100,7 +100,7 @@ RE-Framework/
 
 | 想知道 | 读 |
 |---|---|
-| 框架规范（铁律/工作流/产物/知识/版本） | [spec/engineering-framework-v1.md](spec/engineering-framework-v1.md) |
+| 框架规范（铁律/工作流/产物/知识/版本） | [spec/engineering-framework-v2.md](spec/engineering-framework-v2.md) |
 | DSH 维护规则（安装/自检/preset/Desktop） | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | 会话怎么开始、怎么路由 | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | 发布历史与版本命名 | [CHANGELOG.md](CHANGELOG.md) |

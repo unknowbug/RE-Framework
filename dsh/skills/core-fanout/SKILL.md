@@ -6,7 +6,7 @@ whenToUse: 判定树分叉 ≥2 个互斥候选时 MUST 并行 fan-out（DSH 中
 
 # core.fanout — fan-out 并行调度（L2, inline）
 
-> Spec: engineering-framework-v1.md §7 (Fan-out 并行)
+> Spec: engineering-framework-v2.md §7 (Fan-out 并行)
 > Layer: L2 (Action) — 执行动作（主会话调度手册）
 > Execution: inline（主会话作为协调者执行；实际分析由派出的 worker subagent 隔离执行）
 

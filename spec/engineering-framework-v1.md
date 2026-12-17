@@ -1,5 +1,8 @@
 # Engineering Framework v1 — 通用工程方法论协议（多领域模块化）
 
+> **已冻结（2026-12-17）**：本文件是 v1 协议的冻结快照（v2.0 之前版本）；当前协议为 [engineering-framework-v2.md](engineering-framework-v2.md)。此文件不再更新。
+
+
 > **定位**: 从逆向到编程的通用工程方法论框架。领域无关核心（core）+ 按需加载的领域模块（re-binary / re-code / swe）。
 > **来源**: 由 RE-Framework v1（42KB 单文件 CLAUDE.md，BitWarden 方法论）工程化、Skills化、SubAgents化拆分而来；验证协议继承自 [Anchorlaw Protocol v0.19](https://github.com/unknowbug/anchorlaw)（其前身 Practify 即 v1 引用的验证协议）。
 > **状态**: candidate（本协议自身遵守置信度状态机——待实际项目验证后由用户拍板 confirmed）

@@ -1,4 +1,4 @@
-# RE-Framework v2
+# RE-Framework v3
 
 > **A general engineering methodology framework for reverse engineering + programming.** DeepSeek Harness (DSH) is its only maintained host.
 > Verification semantics reference [Anchorlaw Protocol v0.28.6](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
@@ -20,7 +20,7 @@ RE-Framework is not a prompt collection. It turns evidence-driven analysis and i
 ## Core mechanics
 
 - **Evidence first**: `@anchor.test` needs a traceable source (trace/memory/probe); static inference goes to `@anchor.idk`.
-- **Role isolation**: scout / worker / judge / fan-out run as subagents; the main session orchestrates and executes, never replaces analysis or self-review.
+- **Role isolation**: scout / worker / judge / fan-out run as subagents; the main session does **component decomposition and structural planning**, acceptance and execution — never replacing analysis or self-review.
 - **Enforced chain**: judge (before confirmation / pivot / delivery), scout (mechanism unknown), fan-out (≥2 exclusive hypotheses), knowledge (conclusion persistence) — planned up front, only checked during execution.
 - **Target modularity**: modules come from build files/RTTI/namespaces; artifacts, code and knowledge are placed per target module; corrections go plan→apply→rollback.
 - **Collaboration contract**: every delegation carries a Work Order; the Lead is the only root-index writer; task completion ≠ conclusion confirmation.
@@ -69,7 +69,7 @@ RE-Framework/
 ├── AGENTS.md                  # DSH-first index (auto-loaded entry)
 ├── package.json               # DSH bundle entry (Plugin Hub / npm packaging)
 ├── LICENSE                    # MIT
-├── spec/                      # Framework protocol (§1-§9; §4.6 contract, §5.7 modules, §5.8 evidence ladder)
+├── spec/                      # Framework protocol (§1-§9; §4.6 contract, §5.7 modules, §5.8 evidence ladder, §5.9 component map)
 ├── dsh/                       # DSH host adaptation (the only maintained area)
 │   ├── skills/                # 17 ref-* skills (single source of truth)
 │   ├── SKILL-MAP.md           # DSH detector: init / routing / Phase 0-3
@@ -100,7 +100,7 @@ RE-Framework/
 
 | Question | Read |
 |---|---|
-| Framework rules (iron rules/workflow/artifacts/knowledge/versioning) | [spec/engineering-framework-v1.md](spec/engineering-framework-v1.md) |
+| Framework rules (iron rules/workflow/artifacts/knowledge/versioning) | [spec/engineering-framework-v2.md](spec/engineering-framework-v2.md) |
 | DSH maintenance (install/self-check/preset/Desktop) | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | How a session starts and routes | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | Release history and version naming | [CHANGELOG_EN.md](CHANGELOG_EN.md) |

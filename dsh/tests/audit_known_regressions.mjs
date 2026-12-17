@@ -82,10 +82,16 @@ const GUARDS = [
     why: '2026-11-17 DSH 0.2.2-rc.3 起 include 不再导出 entryListSchema' },
   { id: 'gate-zero-row-fails', kind: 'present', file: 'dsh/tests/audit_preset_rows.mjs', needle: 'NO SCAN',
     why: '2026-11-27 Anchorlaw 0.26.2：解析 0 行却报绿 = 假绿；零覆盖必须 fail-closed' },
-  { id: 'spec-equivalence-ladder', kind: 'present', file: 'spec/engineering-framework-v1.md', needle: '### 5.8 等价性证据形态阶梯',
+  { id: 'spec-equivalence-ladder', kind: 'present', file: 'spec/engineering-framework-v2.md', needle: '### 5.8 等价性证据形态阶梯',
     why: '2026-11-28 Portable-Knowledge P03 晋升 spec §5.8；删除即回退到只用行数/计数命名的弱证据' },
   { id: 'prompt-gate-parse-entry-yaml', kind: 'present', file: 'dsh/tests/audit_prompt_variables.mjs', needle: 'parseEntryYaml',
     why: '同 gate-parse-entry-yaml（变量门禁共享同一解析器）' },
+  { id: 'spec-component-map', kind: 'present', file: 'spec/engineering-framework-v2.md', needle: '### 5.9 组件图（component map',
+    why: '2026-12-17 v2.0：主会话常设职责=组件分解，机读组件图在 §5.9；删除即回退到无结构规划' },
+  { id: 'spec-execution-model-subagent-implementation', kind: 'present', file: 'spec/engineering-framework-v2.md', needle: '| 编程 · 实现（写码/重构） | swe | **subagent 为主** |',
+    why: '2026-12-17 v2.0 执行模型重开：实现 subagent 为主 / 验证主会话为主（2026-08-08 旧规则撤销）' },
+  { id: 'target-modules-g10-components', kind: 'present', file: 'scripts/target_modules.py', needle: 'G10: component map (spec §5.9)',
+    why: '2026-12-17 v2.0：组件图 G10 fail-closed 门禁' },
 
   // ── POSIX 自检（2026-12-05：主力宿主迁 Linux，pwsh 不再是前提）──────────────
   // 判据是「bash 门禁与 ps1 门禁**同一批脚本、同一套 fail-closed 契约**」，而不是
@@ -144,7 +150,7 @@ for (const guard of GUARDS) {
 
 // ── 版本一致性：spec §3 基线必须与 persona / README / AGENTS / ref-maintain 同步 ──
 function checkReferenceAlignment() {
-  const specPath = join(REPO, 'spec', 'engineering-framework-v1.md')
+  const specPath = join(REPO, 'spec', 'engineering-framework-v2.md')
   if (!existsSync(specPath)) return
   const spec = readFileSync(specPath, 'utf8')
   const m = /当前引用基线：\*\*Anchorlaw (v\d+\.\d+\.\d+)\*\*/.exec(spec)

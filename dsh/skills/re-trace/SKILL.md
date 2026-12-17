@@ -6,7 +6,7 @@ whenToUse: 二进制逆向需动态观测/验证分支、采集 anchor source �
 
 # re.trace — 动态 trace 采集（L2, subprocess）
 
-> Spec: engineering-framework-v1.md §1.3（防幻觉——source 必须 trace/memory）
+> Spec: engineering-framework-v2.md §1.3（防幻觉——source 必须 trace/memory）
 > Module: re-binary
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）

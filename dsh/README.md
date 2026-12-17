@@ -1,6 +1,6 @@
 # RE-Framework — DSH Host Adaptation (`dsh/`)
 
-**RE-Framework v2（逆向 + 编程通用工程方法论框架）的 DSH（DeepSeek Harness）宿主适配层。**
+**RE-Framework v3（逆向 + 编程通用工程方法论框架）的 DSH（DeepSeek Harness）宿主适配层。**
 
 本子树位于 RE-Framework 仓库内，与 Reasonix 侧（`skills/`、`spec/`、`templates/`、`knowledge-builtin/`、`scripts/`）共存——**同一框架，单一仓库，双宿主适配不分裂**。由 DSH agent（RE-Framework maintainer）维护。
 
@@ -65,7 +65,7 @@ dsh/
 - **安装产物**：`<profile>/package.json` 的 `dsh.profile.bundles`（**preset 的存在性由它决定**，DSH >= 0.1.7）、`~/.dsh/skills/ref-*`（用户级全局技能，含 `.re-framework-manifest.yaml`）——**禁止手改**
 - **已删除路径**：`dsh/preset/`（2026-09-23 删）与 `~/.dsh/.agent-presets/re-framework/`（死目录，可删）均为 DSH 0.1.7 载体迁移前的遗留物，**没有任何代码读它们**
 - 改动后必须八段全绿——**Linux/macOS `bash scripts/selfcheck.sh`，Windows `pwsh scripts/selfcheck.ps1`**（同一批门禁脚本）。八段：工具链 / 技能 manifest / bundle 选中 + 产物对账 / 插件 schema / preset 行解析门禁 / preset 模板变量门禁 / 目标模块 + 守卫 + patch 层 fixture 门禁 / 已知回归门禁）
-- **目标模块化（spec §5.7）**：`scripts/target_modules.py`（derive / verify G1-G9 / plan-apply-rollback / repair）+ 插件契约守卫（R1/R3/R5，`REF_GUARD=off` 自救并审计）；自检第 7 段跑 fixture 测试
+- **目标模块化（spec §5.7）**：`scripts/target_modules.py`（derive / verify G1-G10 / plan-apply-rollback / repair）+ 插件契约守卫（R1/R3/R5，`REF_GUARD=off` 自救并审计）；自检第 7 段跑 fixture 测试
 - **patch 层（install/selfcheck 共用）**：`scripts/patch_layer.py` 按 **row** 判定与摘除（`--has-row` / `--remove-row`），保留注释/BOM/行尾/同 `insert` 的兄弟条目；home 级 `~/.dsh/cordis.patch.yml` 是**合法层**，存在 ≠ 违规，**绝不整文件删除**
 - **preset 模板变量**：persona prefix/suffix 等模板在**渲染期严格解析** `{{name}}`，只认 harness 当前注册的变量（DSH 0.2.x 起仅 `provider` / `model`；**工作目录不再有 `cwd` 变量**，见 `working-directory:current` 运行时上下文）。改模板后跑 `tests/audit_prompt_variables.mjs`（自检第 6 段）
 - 多框架共存：技能/工具命名空间按框架前缀隔离（ref-*/ref_* 与 anchor-*/anchorlaw_*）；`<profile>/cordis.patch.yml` 是用户级工具登记点（insert 形态），可查可控；**工具 parameters 必须编译后 JSON Schema（挂载前跑 tests/check_plugin_schema.mjs）**

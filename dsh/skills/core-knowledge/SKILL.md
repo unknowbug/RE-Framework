@@ -6,7 +6,7 @@ whenToUse: 分析/勘探/审查任何阶段之前先查 knowledge/INDEX.md；出
 
 # core.knowledge — 知识库生长（L1, inline）
 
-> Spec: engineering-framework-v1.md §6
+> Spec: engineering-framework-v2.md §6
 > Layer: L1 (Static) — 静态约定，写入/查询知识库时使用
 > Execution: inline
 

@@ -6,7 +6,7 @@ whenToUse: 任何产物需要落盘或索引时——.artifacts/（index.yaml �
 
 # core.artifact — 产物落盘（L1, inline）
 
-> Spec: engineering-framework-v1.md §1.2, §5
+> Spec: engineering-framework-v2.md §1.2, §5
 > Layer: L1 (Static) — 静态约定，审查产物格式时使用
 > Execution: inline
 
@@ -47,7 +47,7 @@ whenToUse: 任何产物需要落盘或索引时——.artifacts/（index.yaml �
 2. **归属不明的产物进 `unassigned/`**（不猜、不硬塞）；G3 校验计数一致。
 3. **索引**：`index.yaml` 条目带 `target_module: <id>|unassigned` 与 `module_revision`；`module` 字段仍表示领域模块（re-binary/re-code/swe）。
 4. **修正**：边界/归属错 → `plan <action>`（reassign/split/merge/rename/demote/quarantine/adopt-legacy）→ `apply`；失败自动回滚；被移动产物的 `candidate|confirmed` 回 `draft`（原状态记 journal，评审绑定「模块+修订」）。
-5. **门禁**：`verify` 跑 G1-G9（fail-closed）；`repair` 从磁盘重建 index/state。
+5. **门禁**：`verify` 跑 G1-G10（fail-closed）；`repair` 从磁盘重建 index/state。
 6. **守卫（动作前拒绝）**：R1 写入未声明模块 → `REF_MODULE_UNDECLARED`；R3 无当前修订评审写 candidate/confirmed → `REF_REVIEW_MISSING`；R5 知识条目缺 front-matter → `REF_KB_FRONTMATTER`。自救开关 `REF_GUARD=off`（审计到 `_audit/guard.jsonl`，越界写入仍被门禁发现）。
 
 ## 产物契约（对齐 Anchorlaw §15.2）

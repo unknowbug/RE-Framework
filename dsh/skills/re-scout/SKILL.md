@@ -6,7 +6,7 @@ whenToUse: 「机制未明」大排查初期 MUST 只读勘探（入口/xref/依
 
 # re.scout — 勘探角色（subagent）
 
-> Spec: engineering-framework-v1.md §4 (Phase 1)
+> Spec: engineering-framework-v2.md §4 (Phase 1)
 > Module: re-binary
 > Layer: 执行角色（role，不占 manifest 名额）
 > Execution: subprocess（隔离）

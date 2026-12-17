@@ -6,7 +6,7 @@ whenToUse: confirmed 授予前/重大转向/收尾交付 MUST、candidate 授予
 
 # core.judge — 审查角色（subagent）
 
-> Spec: engineering-framework-v1.md §1.1, §4 (Phase 3), §2.5
+> Spec: engineering-framework-v2.md §1.1, §4 (Phase 3), §2.5
 > Layer: 执行角色（role，不占 manifest 名额）
 > Execution: subprocess（隔离）
 
@@ -29,7 +29,7 @@ whenToUse: confirmed 授予前/重大转向/收尾交付 MUST、candidate 授予
 
 > **judge 审模块，不审全局**：大型工程的全局不可审，judge 只审一个模块（该模块产物 + 义务状态 + 门禁结果），产出 `reviews/<rev>.md`；全局仅由 G8 机械检查"candidate+ 模块都有评审记录"。模块大到一次审不完 → 拆模块，而不是扩大审查范围。
 > judge 步骤应在 core.plan 架构设计阶段**预置进 todo 计划**，不是事后补。
-> 「编程=主会话直接闭环」不豁免 judge——审查门是强制项（实战实证：收敛门被误读为自评后，judge 缺位导致 5 项问题收尾才暴露）。
+> 「实现委派给 subagent」照常走 judge 审查——审查门是强制项：Worker 自检只作证据，独立审查另计（实战实证：收敛门被误读为自评后，judge 缺位导致 5 项问题收尾才暴露）。
 
 ## 审查清单（对 worker/scout 产物）
 
@@ -45,9 +45,11 @@ whenToUse: confirmed 授予前/重大转向/收尾交付 MUST、candidate 授予
 10. **验证副作用与逆**（Anchorlaw v0.28.6 §9.8，spec §5.6）: 本轮验证动作的 in-place 副作用（覆盖日志/原地重建 index/改门控默认值/污染执行体）是否登记了**可寻址的逆**，或给出显式不可逆声明及原因？未登记 → 意见中标注；**不得要求自动回退**（失败轮证据价值更高）
 11. **等价档位与 `S`**（Anchorlaw v0.28.6 §9.7.1）: 跨载体/跨形态的量化结论是否声明了等价档位（E1/E2/E3）与共同观测 key 集 `S`，并说明 `S` 之外无分支？未声明或用了 §9.7.1 无效声明清单中的形态（计数恒等当集合恒等 / 同口径当无伪差 / 合理解释当验证 / 前提存在当满足）→ 意见中标注
 12. **halt 终态性**（Anchorlaw v0.28.6 §15.4 PI-1）: 若本轮是 gate C 触发的 halt，是否以**机械信号**终止（非零退出或等价 host 标记）且**未被静默继承**为下一轮基底？被继承 → 判为流程不变量破裂并驳回
-13. **模块范围（spec §5.7）**: 审查是否只覆盖声明的 `module:<id>` 与 `revision`（不得顺手审别的模块/全局）？该模块 `boundaries` 是否有证据、`provides/requires` 是否闭合、G1-G9 是否绿？评审结尾必须写 `reviews/<rev>.md`（G8/守卫 R3 依赖它）；模块超出一次审查带宽 → 意见为"拆模块"，不是"审更多"
+13. **模块范围（spec §5.7）**: 审查是否只覆盖声明的 `module:<id>` 与 `revision`（不得顺手审别的模块/全局）？该模块 `boundaries` 是否有证据、`provides/requires` 是否闭合、G1-G10 是否绿？评审结尾必须写 `reviews/<rev>.md`（G8/守卫 R3 依赖它）；模块超出一次审查带宽 → 意见为"拆模块"，不是"审更多"
 14. **协作契约（spec §4.6）**: 产物 `producer` 是否存在且与 Work Order / Team task owner 一致？交付物路径与状态是否超出工作单 `write_scopes` / `deliverables`？产出者是否越权写了 `index.yaml`（索引只允许 Lead 写）？任务板 `completed` 是否被误当 `candidate/confirmed`？任一不符 → 驳回或标注，意见中不得改状态
 15. **staleness fail-closed**（Anchorlaw v0.28.6 §5.3）: 年龄**无法确立**的 `@i_dont_know`（缺 `created_at`、时间戳不可解析）是否被当作 **stale** 处理？把它读成 fresh / 继续按 `healthy` 通过 → 意见标注「stale_unknown 应升级」，并说明缺的是哪个字段——「我不知道它多旧」不是新鲜的证据
+
+16. **组件边界/契约（spec §5.9）**: 被审模块的组件图（`target-modules.yaml` 的 `components[]`）与产物是否一致？`provides`/`requires`/不变量是否被实现破坏？跨组件改动是否落在 Work Order 的 `write_scopes` 内？G10 是否通过？
 
 ## 产出
 

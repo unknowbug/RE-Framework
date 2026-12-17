@@ -65,7 +65,7 @@ def main() -> int:
 
     # Contract/spec consistency: §5.8 exists, index fragments are allowed, and the
     # artifact templates carry the producer the work order requires.
-    spec = (ROOT / "spec" / "engineering-framework-v1.md").read_text(encoding="utf-8")
+    spec = (ROOT / "spec" / "engineering-framework-v2.md").read_text(encoding="utf-8")
     check("spec 5.8 present", "### 5.8 等价性证据形态阶梯" in spec)
     check("spec index fragments", "index-entry.yaml" in spec)
     for name in ("class.yaml", "function.yaml", "method.yaml", "xref.yaml", "index.yaml"):

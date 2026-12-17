@@ -6,7 +6,7 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 
 # core.plan — 架构设计（L0, inline）
 
-> Spec: engineering-framework-v1.md §4 (Phase 0)
+> Spec: engineering-framework-v2.md §4 (Phase 0)
 > Layer: L0 (Concepts) — 决策参考手册
 > Execution: inline（主会话内执行，产出架构文档）
 
@@ -48,6 +48,13 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 - 模块 = **目标程序**的模块；框架的 core/re-binary/re-code/swe 是领域模块，两者不混用（index 的 `module` vs `target_module`）。
 - 边界是假设：无证据进 `unassigned/`；边界变更走 `plan/apply`（升 revision，候选/确认回 draft，原状态记 journal）。
 
+## 组件分解（组件图，spec §5.9，主会话常设职责）
+
+- **组件（component）** = 模块内可独立命名、有职责、契约（provides/requires）与生命周期边界的结构单元；可以是类、结构体、数据对象、函数群、接口、协议状态机。证据不足标 `@anchor.idk`。
+- Phase 0/规划阶段在主会话做组件分解：读 subagent 产物（class.yaml 等）→ 写 `.artifacts/target-modules.yaml` 各 module 的 `components[]`（machine-readable，模板 `templates/components.yaml`）：id/kind/职责/不变量/provides/requires/evidence/artifact_dirs/work_orders/status。
+- 组件图是 **Work Order 的依据**（一个组件 = 一份或一组 Work Order）；`python scripts/target_modules.py <project> verify` 的 **G10** 校验组件图。
+- 构造域（swe）内组件图对应 Anchorlaw stage 2 的 module breakdown（approved spec 之后、Worker 实现之前）。
+
 ## 工作单预置（Phase 0，spec §4.6）
 
 - 架构计划中的**每个子角色介入点**同时产出一个 Work Order（`templates/agent-work-order.yaml`）：`id`、`role`、`phase`、`scope`（module@revision 或 hypothesis）、`deliverables`、`acceptance`、`stop`。
@@ -69,6 +76,7 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 ---
 ## 范围（含明确不做什么）
 ## 目标模块（spec §5.7：模块 id + 一句话边界；≤3 可 inline）
+## 组件图（spec §5.9：组件 id/kind/职责/契约/证据/产物落点——机读在 target-modules.yaml 的 components[]）
 ## 任务拆解（子任务 → 预期产物）
 ## 验证方式
 ## judge 预置            # spec §4.5 执行强制链：计划阶段就排 judge 项
@@ -100,6 +108,7 @@ whenToUse: 任何工程任务（re-binary / re-code / swe 所有模块）开始�
 ## 1. 全局视图（目标/范围/排除项）
 ## 2. 角色分配（scout/worker/judge × 子任务）
 ## 3. 任务拆解 & 依赖图（Phase → 任务 → 依赖）
+## 3.5 组件图（spec §5.9：本节目录 components[] 摘要；机读在 target-modules.yaml）
 ## 4. 并行执行计划（第一波/第二波...）
 ## 5. 人工 HOOK 点（2026-12-12 收窄：仅 Phase 0 架构批准 + 循环内 Judge 严重分歧升级）
    - 入环前: 架构批准（一次性；未批准不进入分析）

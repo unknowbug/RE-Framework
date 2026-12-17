@@ -6,7 +6,7 @@ whenToUse: 产物更新/多假设竞争需要版本管理时——.vN 时间线�
 
 # core.version — 版本管理（L1, inline）
 
-> Spec: engineering-framework-v1.md §7
+> Spec: engineering-framework-v2.md §7
 > Layer: L1 (Static) — 静态约定
 > Execution: inline
 

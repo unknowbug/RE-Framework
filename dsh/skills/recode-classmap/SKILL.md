@@ -6,7 +6,7 @@ whenToUse: 代码逆向需梳理类层次/依赖图时（类关系/继承/引用
 
 # recode.classmap — 类层次与依赖还原（L2, subprocess）
 
-> Spec: engineering-framework-v1.md §5.2（class.yaml 通用 schema）
+> Spec: engineering-framework-v2.md §5.2（class.yaml 通用 schema）
 > Module: re-code
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）
@@ -30,6 +30,10 @@ whenToUse: 代码逆向需梳理类层次/依赖图时（类关系/继承/引用
 - `.artifacts/<project>/classes/<Name>/class.yaml`（status: draft，locator = 类全名）
 - `.investigations/<任务>/classmap.md`（类图文字描述：层次/事件/依赖链）
 - 方法级细节 → `methods/<name>.yaml`（配合 Anchorlaw anchor 载体）
+
+## 与组件图的关系（spec §5.9）
+
+本 skill 的 class.yaml 与依赖图是主会话**组件图**（`target-modules.yaml` 的 `components[]`）的**证据来源**（`components[].evidence.refs`）；组件图由主会话写入（本 skill 只交付证据来源）。
 
 ## 约束
 

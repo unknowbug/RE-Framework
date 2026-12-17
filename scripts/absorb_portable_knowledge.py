@@ -133,7 +133,7 @@ def render_readme(counts: dict[str, int]) -> str:
 |---|---|---|---|
 | 1. 案例库 | `knowledge-builtin/portable/`（本目录） | 273 条原始实战条目 | 逐字保留；来源冻结；只读参考 |
 | 2. 规则摘要 | `rules.md` + 相关技能清单 | 跨条目提炼的检查项，逐条引用 `卷#条目` | 人工维护；`candidate` 条目只能产生**建议**，不得当作规范 |
-| 3. 规范条款 | `spec/engineering-framework-v1.md` | 反复验证、跨域成立的 MUST | 需人类确认；`candidate` 永不直接升格 |
+| 3. 规范条款 | `spec/engineering-framework-v2.md` | 反复验证、跨域成立的 MUST | 需人类确认；`candidate` 永不直接升格 |
 
 ## 用法
 

@@ -6,7 +6,7 @@ whenToUse: 二进制逆向需高精度还原函数/方法时（汇编→C++ 六�
 
 # re.lift — Lift 高精度还原（L2, subprocess）
 
-> Spec: engineering-framework-v1.md §1.3（防幻觉）, Anchorlaw §9（degraded verification）
+> Spec: engineering-framework-v2.md §1.3（防幻觉）, Anchorlaw §9（degraded verification）
 > Module: re-binary
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）

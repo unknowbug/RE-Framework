@@ -4,7 +4,7 @@
 Fixture tests for scripts/target_modules.py (spec §5.7, P1).
 
 Runs a real project fixture in .investigations/_tm_fixture/ and asserts:
-  derive / verify(G1,G2,G5,G6,G8,G9) / adopt-legacy / reassign / rollback.
+  derive / verify(G1,G2,G5,G6,G8,G9,G10) / adopt-legacy / reassign / rollback.
 
 Usage: python dsh/tests/test_target_modules.py
 Exit: 0 all pass; 1 failure.
@@ -68,6 +68,7 @@ def main():
     check('state json written', os.path.exists(tm.state_path(PROJECT)))
     state = json.load(open(tm.state_path(PROJECT), encoding='utf-8'))
     check('state modules', sorted(m['id'] for m in state['modules']) == ['alpha', 'beta'], str(state))
+    check('derive seeds components list', all(isinstance(m.get('components'), list) for m in data['modules']), str(data['modules']))
 
     print('[2] legacy artifact is G9 red until adopted')
     res = tm.verify(PROJECT)
@@ -171,6 +172,63 @@ def main():
     check('repair exit 0', rc == 0)
     res = tm.verify(PROJECT)
     check('verify after repair', not res['failures'], str(res['failures']))
+
+    print('[10] component map G10')
+    data = tm.load_map(PROJECT)
+    alpha = tm.module_by_id(data, 'alpha')
+    os.makedirs(os.path.join(tm.module_dir(PROJECT, 'alpha'), 'classes'), exist_ok=True)
+    comp = {
+        'id': 'alpha-core', 'title': 'Alpha core', 'kind': 'class',
+        'responsibility': 'fixture component', 'invariants': ['x'],
+        'provides': ['alpha-core'], 'requires': [], 'lifecycle': 'N/A',
+        'evidence': {'status': 'evidenced', 'refs': ['classes/A.yaml']},
+        'artifact_dirs': ['classes'], 'work_orders': ['worker-alpha-core'],
+        'status': 'draft',
+    }
+    import copy as _copy
+    alpha['components'] = [comp]
+    tm.write_yaml(tm.map_path(PROJECT), data)
+    res = tm.verify(PROJECT)
+    check('G10 valid component passes', not any(f.startswith('G10') for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(comp); bad['kind'] = 'blob'
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects invalid kind', any(f.startswith('G10') and 'kind' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(comp); bad['evidence'] = {'status': 'evidenced', 'refs': []}
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects evidenced without refs', any(f.startswith('G10') and 'refs' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(comp); bad['artifact_dirs'] = ['../../other']
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects artifact dir escaping module', any(f.startswith('G10') and 'escapes' in f for f in res['failures']), str(res['failures']))
+
+    bad2 = _copy.deepcopy(comp); bad2['id'] = 'alpha-dup'
+    alpha['components'] = [_copy.deepcopy(comp), bad2]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects duplicate contract provider', any(f.startswith('G10') and 'already provided' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(comp); bad['requires'] = ['no-such-contract']
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects unresolved requires', any(f.startswith('G10') and 'unresolved' in f for f in res['failures']), str(res['failures']))
+
+    dup = _copy.deepcopy(comp); dup['provides'] = []
+    alpha['components'] = [_copy.deepcopy(comp), dup]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects duplicate component id', any(f.startswith('G10') and 'duplicate component id' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(comp); bad['status'] = 'published'
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects invalid status', any(f.startswith('G10') and 'invalid status' in f for f in res['failures']), str(res['failures']))
+
+    bad = _copy.deepcopy(comp); del bad['status']
+    alpha['components'] = [bad]; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 requires status field', any(f.startswith('G10') and 'invalid status' in f for f in res['failures']), str(res['failures']))
+
+    alpha['components'] = {'not': 'a list'}; tm.write_yaml(tm.map_path(PROJECT), data); res = tm.verify(PROJECT)
+    check('G10 rejects non-list components', any(f.startswith('G10') and 'components must be a list' in f for f in res['failures']), str(res['failures']))
+
+    alpha['components'] = [comp]; tm.write_yaml(tm.map_path(PROJECT), data)
+    res = tm.verify(PROJECT)
+    check('G10 clean after restore', not any(f.startswith('G10') for f in res['failures']), str(res['failures']))
 
     shutil.rmtree(ROOT, ignore_errors=True)
     print()

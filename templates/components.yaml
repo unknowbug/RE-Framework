@@ -1,0 +1,18 @@
+# 组件图模板（spec §5.9）——复制到 .artifacts/target-modules.yaml 对应 module 的 components[] 下
+# 组件（component）= 模块内可独立命名、有职责、契约（provides/requires）与生命周期边界的结构单元。
+# 机器校验：python scripts/target_modules.py <project> verify  （G10，fail-closed）
+components:
+  - id: <stable-slug>                 # 模块内唯一；一旦创建不改名
+    title: <人读名>
+    kind: class                       # class|struct|data-object|function-group|state-machine|interface|unit
+    responsibility: <一句话职责>
+    invariants: [<不变量>]
+    provides: [<contract-id>]         # 全局唯一（跨模块）
+    requires: [<contract-id>]         # 必须可解析（同模块/其他模块组件 provides，或模块级 provides）
+    lifecycle: <创建/持有/释放 | N/A>
+    evidence:
+      status: evidenced               # evidenced|hypothesis|idk；evidenced 必须带 refs
+      refs: [<产物路径 / RTTI / vtable / trace …>]
+    artifact_dirs: [classes/<Name>]   # 相对 .artifacts/modules/<module-id>/；必须留在模块产物目录内
+    work_orders: [<work-order-id>]
+    status: draft                     # draft|candidate|confirmed

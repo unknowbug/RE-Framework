@@ -30,7 +30,7 @@
 #      still said `Your working directory is {{cwd}}.`, and every re-framework
 #      session failed to assemble — while sections 1-5 stayed green.
 #   7. target-module manager + contract guard (spec §5.7) via fixture tests:
-#      scripts/target_modules.py (derive / G1-G9 / plan-apply-rollback) and the
+#      scripts/target_modules.py (derive / G1-G10 / plan-apply-rollback) and the
 #      plugin guard (R1/R3/R5 + audit + REF_GUARD=off); plus the Work Order
 #      contract template (spec §4.6) and the Portable-Knowledge index integrity
 #      (273 entries / status counts / every rules.md key resolves).
@@ -335,7 +335,7 @@ if ($variableAudit -eq 2) {
 
 # 7. fixture gates: target-module manager, contract guard, patch layer (spec §5.7)
 #
-# The manager runs a real project fixture (derive, G1-G9, legacy adoption,
+# The manager runs a real project fixture (derive, G1-G10, legacy adoption,
 # reassign, failed-apply rollback); the guard runs against a fake Cordis context
 # (declared-module, review-at-revision, KB front-matter, audited bypass); the
 # patch-layer tests lock the "a patch file is not a violation, a row is" rule

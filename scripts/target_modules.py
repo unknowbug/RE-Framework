@@ -21,7 +21,7 @@ Files
 Commands
   derive <project> [--hints FILE]
   status <project> [--json]
-  verify <project> [--json]
+  verify <project> [--json]   # G1-G10
   plan   <project> reassign --from A --to B --files f1,f2
   plan   <project> split --from A --new-id C --files f1,f2
   plan   <project> merge --from A --into B
@@ -393,6 +393,7 @@ def cmd_derive(project, hints_path=None):
             'provides': [],
             'requires': [],
             'code_dirs': [os.path.join(data['config'].get('code_root', 'work'), mid)],
+            'components': [],
             'status': 'active',
         })
         existing[mid] = data['modules'][-1]
@@ -450,7 +451,7 @@ def cmd_derive(project, hints_path=None):
     return 0
 
 
-# ── verify (G1-G9) ───────────────────────────────────────────────────────────
+# ── verify (G1-G10) ───────────────────────────────────────────────────────────
 
 def verify(project, data=None):
     data = data or load_map(project)
@@ -553,6 +554,67 @@ def verify(project, data=None):
         if status in ('candidate', 'confirmed'):
             if str(rev) not in reviews_for(project, mid):
                 failures.append(f'G8 module "{mid}" is {status} without reviews/{rev}.md')
+    # G10: component map (spec §5.9) — per-module components[] shape, evidence, contracts, artifact binding
+    comp_kinds = {'class', 'struct', 'data-object', 'function-group', 'state-machine', 'interface', 'unit'}
+    comp_status = {'draft', 'candidate', 'confirmed'}
+    ev_status = {'evidenced', 'hypothesis', 'idk'}
+    comp_entries = []           # (mid, cid, component)
+    comp_contracts = {}         # contract-id -> (mid, cid) — component-level provides, globally unique
+    for mid, mod in modules.items():
+        comps = mod.get('components')
+        if comps is None:
+            continue
+        if not isinstance(comps, list):
+            failures.append(f'G10 module "{mid}": components must be a list')
+            continue
+        seen_c = set()
+        mdir = os.path.normpath(module_dir(project, mid))
+        for c in comps:
+            if not isinstance(c, dict) or not c.get('id'):
+                failures.append(f'G10 module "{mid}": component entry without id')
+                continue
+            cid = c['id']
+            if cid in seen_c:
+                failures.append(f'G10 module "{mid}": duplicate component id "{cid}"')
+            seen_c.add(cid)
+            if c.get('kind') not in comp_kinds:
+                failures.append(f'G10 component "{mid}/{cid}": invalid kind "{c.get("kind")}"')
+            if c.get('status') not in comp_status:
+                failures.append(f'G10 component "{mid}/{cid}": invalid status "{c.get("status")}" (draft|candidate|confirmed)')
+            ev = c.get('evidence')
+            est = ev.get('status') if isinstance(ev, dict) else None
+            if est not in ev_status:
+                failures.append(f'G10 component "{mid}/{cid}": evidence.status must be one of {sorted(ev_status)}')
+            elif est == 'evidenced':
+                refs = ev.get('refs')
+                if not isinstance(refs, list) or not refs:
+                    failures.append(f'G10 component "{mid}/{cid}": evidenced component needs non-empty evidence.refs list')
+            pvs = c.get('provides')
+            if pvs is not None and not isinstance(pvs, list):
+                failures.append(f'G10 component "{mid}/{cid}": provides must be a list')
+                pvs = []
+            for pv in pvs or []:
+                if pv in comp_contracts and comp_contracts[pv] != (mid, cid):
+                    pm, pc = comp_contracts[pv]
+                    failures.append(f'G10 component "{mid}/{cid}": contract "{pv}" already provided by {pm}/{pc}')
+                comp_contracts[pv] = (mid, cid)
+            ads = c.get('artifact_dirs')
+            if ads is not None and not isinstance(ads, list):
+                failures.append(f'G10 component "{mid}/{cid}": artifact_dirs must be a list')
+                ads = []
+            for ad in ads or []:
+                adp = os.path.normpath(os.path.join(mdir, str(ad)))
+                if not (adp == mdir or adp.startswith(mdir + os.sep)):
+                    failures.append(f'G10 component "{mid}/{cid}": artifact_dir "{ad}" escapes the module artifact dir')
+            if c.get('requires') is not None and not isinstance(c.get('requires'), list):
+                failures.append(f'G10 component "{mid}/{cid}": requires must be a list')
+            comp_entries.append((mid, cid, c))
+    for mid, cid, c in comp_entries:
+        rqs = c.get('requires')
+        for rq in (rqs if isinstance(rqs, list) else []) or []:
+            if rq in comp_contracts or rq in providers:
+                continue
+            failures.append(f'G10 component "{mid}/{cid}": requires unresolved contract "{rq}"')
     for mid, mod in modules.items():
         if mod.get('confidence') == 'disputed':
             warnings.append(f'module "{mid}" is disputed (provisional, does not block)')
@@ -570,7 +632,7 @@ def cmd_verify(project, as_json=False):
             for f in res['failures']:
                 print('FAIL: ' + f)
         else:
-            print(f'OK: {res["modules"]} module(s), revision {res["revision"]}, G1-G9 pass')
+            print(f'OK: {res["modules"]} module(s), revision {res["revision"]}, G1-G10 pass')
     return 0 if not res['failures'] else 1
 
 
@@ -804,6 +866,7 @@ def apply_plan(project, plan):
                                 'evidence': f'split from {detail["from"]} (rev {rev})'}],
                 'confidence': 'derived', 'provides': [], 'requires': [],
                 'code_dirs': [os.path.join(data['config'].get('code_root', 'work'), detail['new_id'])],
+                'components': [],
                 'status': 'active',
             })
             src.setdefault('aliases', []).append(f'{detail["new_id"]} (split rev {rev})')
@@ -881,7 +944,7 @@ def cmd_repair(project):
     write_state(project, data)
     res = verify(project, data)
     print(f'repaired index/state at revision {data["revision"]}; '
-          f'{"G1-G9 pass" if not res["failures"] else str(len(res["failures"])) + " failure(s)"}')
+          f'{"G1-G10 pass" if not res["failures"] else str(len(res["failures"])) + " failure(s)"}')
     return 0 if not res['failures'] else 1
 
 

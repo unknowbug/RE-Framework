@@ -6,7 +6,7 @@ whenToUse: 代码逆向需行为验证时（运行时 hook → trace source 证�
 
 # recode.behavior — 行为验证（L2, subprocess）
 
-> Spec: engineering-framework-v1.md §1.3（防幻觉——source 必须可追溯）
+> Spec: engineering-framework-v2.md §1.3（防幻觉——source 必须可追溯）
 > Module: re-code
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）

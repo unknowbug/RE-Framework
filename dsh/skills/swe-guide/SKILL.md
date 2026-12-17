@@ -19,13 +19,13 @@ whenToUse: 任务是编程类（编写/修改/审查代码、协议设计、常�
 
 本模块**不复制 Anchorlaw 实现**，通过两种方式引用：
 
-### 执行模式（本模块专属）：主会话为主
+### 执行模式（spec §4.1/§4.2）：实现 → subagent 为主，验证/验收 → 主会话为主
 
-**编程任务 = 主会话直接闭环**（spec §4.1/§4.2）：
-
-- 写码 / 重构 / 编译 / 运行 / 调试 / 验证全部在**主会话**内直接执行——工程迭代（改→编译→跑→修）需要即时闭环，隔离执行会阻断迭代（实战项目实证：SearchTree 移植在 subagent 沙箱无编译环境，3 版全崩）。
-- **不派 subagent 做核心写码/迭代**；subagent 仅用于隔离审查（独立 code review、独立验证）。**本模块（swe）专属**——逆向（re-binary / re-code）与审查（core-judge）走 subagent 主线，不受此限。
-- 与逆向路径相反：逆向是「subagent 分析 + 主会话只执行不解读」，编程是「主会话全流程 + subagent 可选审查」。
+- **实现（写码/重构）→ subagent 为主**：每个 Worker 一份 Work Order（组件范围 + 验收判据 + 可写范围），在自己的上下文里完成「写→编译→运行→调试→自检」（§4.4 自检清单），交付产物 + 自测记录。
+- **验证/验收 → 主会话为主**：按预置的验收判据独立编译 / 运行 / 对拍 / 复核（实现与验收分离：验收只依据判据与可复现结果）。
+- **结构规划 → 主会话**：**组件图**（组件分解、职责、契约、不变量、产物落点、Work Order 分配）见 spec §5.9（`target-modules.yaml` 的 `components[]`）。
+- **小改**（单文件、单函数）主会话可直接做——委派开销大于收益时默认主会话做。
+- 与逆向路径一致：逆向是 subagent 分析 + 主会话做组件分解/结构决策并执行命令；编程是 subagent 实现 + 主会话组件规划与验收。
 
 ### 语言支持（Anchorlaw v0.27 起）
 
@@ -49,7 +49,7 @@ Rust 已注册为**注释式语言**（仅注解提取；P1-P6 仍不映射，pr
 | 审查角色（五触发点 + 隔离验收） | `anchor.judge` | 角色, subprocess |
 
 > **流水线（Anchorlaw v0.10-0.15）**：编程是**构造型**——Judge 驱动四段流水线：`input contract（已确认需求 + 技术约束规范 v0.14，架构设计在 stage 1 产出）→ implementation spec（Scout 起草）→ implementation plan → parallel implementation（Worker 并行）→ delivery`；每段以 Judge 点头终止。**域收窄（v0.13，保留于 v0.20）**：该构造性声明仅限 input-contract 域（§11 audit 注册）；**逆向工程明确域外**（探索型）；混合探索-构造任务按 §16.1 input-contract 确认标准（v0.14 泛化为语义收敛，协议中立）——探索部分未收敛不得进入流水线，只为行为模型已稳定的确定子部分调用。**C-gate halted escalation（v0.15）**：同一验收判据 3 次未满足 → 流水线完全 halt，Judge 提交报告给人类裁决（无 Judge 预分类）。
-> **执行模式（Anchorlaw v0.8/v0.15 对齐）**：`anchor.write`/`anchor.test` 为 **inline**（收敛任务主会话直接做，与「编程=主会话为主」一致）；`anchor.scan`/`anchor.degrade` 为 subprocess；Scout/Worker/Judge 为流水线角色（subprocess）。本框架在构造域内仍保留主会话为主执行（§15.3 SHOULD 允许 host 自选；spec §4.1 两域对齐）。
+> **执行模式（Anchorlaw v0.28.6 §15.1/§15.3 对齐）**：`anchor.write`/`anchor.test` 为 **inline**（收敛任务主会话直接做，与「验证/验收在主会话」一致）；`anchor.scan`/`anchor.degrade` 为 subprocess；Scout/Worker/Judge 为流水线角色（subprocess）——v0.10 起 Worker=模块实现（§15.1/§15.3），本框架与之一致（spec §4.1）。
 > **角色（v0.10 恢复）**：`anchor.scout`/`anchor.worker` 在 v0.10 恢复为编程流水线角色（v0.8 曾移除）；`anchor.judge` 为审查角色。RE-Framework 侧用 `core.worker`/`core.judge` 承担宿主执行者职责。
 
 ### 方式2: Anchorlaw CLI（验证执行）

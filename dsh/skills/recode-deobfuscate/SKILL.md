@@ -6,7 +6,7 @@ whenToUse: 代码逆向需反混淆/映射还原时（ProGuard/R8/mapping/类名
 
 # recode.deobfuscate — 反混淆与映射还原（L2, subprocess）
 
-> Spec: engineering-framework-v1.md §5（locator = 类全名/签名）
+> Spec: engineering-framework-v2.md §5（locator = 类全名/签名）
 > Module: re-code
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）
