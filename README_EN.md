@@ -5,6 +5,35 @@
 
 RE-Framework is not a prompt collection. It turns evidence-driven analysis and implementation into an executable flow: read the knowledge base → design the architecture → scout → analyze → verify → independent review → human confirmation → archive. The framework maintains itself: skills, preset, tools and self-checks live in this one repository, and every change must pass fail-closed gates.
 
+## What is new in 3.0
+
+**3.0.0 (protocol v2, 2026-12-17) is a major structural release**, with two changes:
+
+> Two version lines — keep them apart: **release 3.0.0** (framework generation 3) and **protocol v2.0** (`spec/engineering-framework-v2.md`). The protocol number counts structural changes independently — protocol v1 belongs to the 2.x era; this structural revision moved it to v2. They do not move in lockstep.
+
+### 1. The execution model returns to subagent-led implementation
+
+| Stage | Executor |
+|-------|----------|
+| Implementation (writing / refactoring code) | **subagent-led**: a Worker gets a Work Order (component scope + acceptance criteria + write scope) and runs write→compile→run→debug→self-check in its own context |
+| Verification / acceptance | **main-session-led**: independent compile / run / cross-check against the preset criteria |
+| Structural planning | **main session**: component decomposition and structural planning (below) |
+| Review | subagent (core-judge) |
+
+In a sense this is a **return**: in the original v2 design, Phase 2 implementation work was done by worker subagents; the 2026-08-08 commit `eeebff9` moved swe to "main-session-led / subagents only for isolated review" because the host of that time (Reasonix) gave subagents no shell or compile loop — that was a **trade-off forced by the host**, not a methodological conclusion. On DSH, subagents share the preset and tools with the main session and can run their own compile/run/debug loop, so the premise no longer holds. 3.0 restores subagent-led implementation and aligns with Anchorlaw §15.1/§15.3 (Worker = module implementation, since v0.10). Small edits (one file, one function) remain a direct main-session task.
+
+### 2. Component-oriented design
+
+The object-oriented decomposition is generalised into **component-oriented** design: a **component** is a structural unit inside a module with a name, a responsibility, contracts (`provides`/`requires`) and a lifecycle boundary; it does not bind you to class/inheritance — it can be a class, a struct, a data object, a function group, an interface or a protocol state machine.
+
+```
+target module (§5.7)  →  component (§5.9)  →  artifact / code / knowledge placement  →  Work Order  →  acceptance
+```
+
+- **Forward engineering (swe)**: the component map is Anchorlaw stage 2's module breakdown, written by the main session after the spec is approved.
+- **Reverse engineering (re-binary / re-code)**: the main session builds the component map as well (structural decisions); the evidence comes from subagent artifacts — class.yaml / dependency graphs (re-classify / recode-classmap); raw data interpretation stays with subagents.
+- **Machine-readable**: `components[]` under each module in `.artifacts/target-modules.yaml` (template `templates/components.yaml`); fields `id / kind / responsibility / invariants / provides / requires / lifecycle / evidence{status,refs} / artifact_dirs / work_orders / status`. `python scripts/target_modules.py <project> verify` gate **G10** validates it fail-closed.
+
 ## What it prevents
 
 | Common failure | Constraint |
@@ -20,7 +49,8 @@ RE-Framework is not a prompt collection. It turns evidence-driven analysis and i
 ## Core mechanics
 
 - **Evidence first**: `@anchor.test` needs a traceable source (trace/memory/probe); static inference goes to `@anchor.idk`.
-- **Role isolation**: scout / worker / judge / fan-out run as subagents; the main session does **component decomposition and structural planning**, acceptance and execution — never replacing analysis or self-review.
+- **Execution model (3.0)**: implementation (writing/refactoring code) → subagent-led; verification/acceptance → main session; the main session's standing duty is **component decomposition and structural planning**.
+- **Component-oriented**: a module is decomposed into components (responsibility / contracts / invariants / evidence / artifact placement), machine-readable in `components[]` of `target-modules.yaml` (§5.9, gate G10).
 - **Enforced chain**: judge (before confirmation / pivot / delivery), scout (mechanism unknown), fan-out (≥2 exclusive hypotheses), knowledge (conclusion persistence) — planned up front, only checked during execution.
 - **Target modularity**: modules come from build files/RTTI/namespaces; artifacts, code and knowledge are placed per target module; corrections go plan→apply→rollback.
 - **Collaboration contract**: every delegation carries a Work Order; the Lead is the only root-index writer; task completion ≠ conclusion confirmation.
@@ -53,12 +83,12 @@ RE-Framework is packaged as a DSH bundle: the repository-root `package.json` dec
 # Source install (available through Plugin Hub now; requires DSH >= 0.2.0)
 dsh plugin --profile web add github:unknowbug/RE-Framework
 
-# npm install (2.20.0 is published; the in-app plugin center needs npm)
+# npm install (latest on npm is 2.20.0; 3.0.0 waits for the npm account to recover)
 dsh plugin --profile web add @unknowerror/dsh-re-framework
 ```
 
 - **Plugin Hub category**: Skills & Agents (agent) → subagents / skill packs; not Development & Operations.
-- **Compatibility**: DSH `>=0.2.0 <0.3.0`; the same bundle works in Desktop and CLI; restart and open a new session after install.
+- **Compatibility**: DSH `>=0.2.0 <0.4.0`; the same bundle works in Desktop and CLI; restart and open a new session after install.
 - **Permissions**: workspace file read/write, subprocess (python scripts), subagent tools; no network requests, no credentials outside the workspace.
 - **License**: MIT (see [LICENSE](LICENSE)).
 
@@ -77,7 +107,7 @@ RE-Framework/
 │   ├── cordis.patch.yml       # agent preset declaration (bundle-patch carrier)
 │   ├── scripts/               # install / selfcheck / patch_layer / target_modules
 │   └── tests/                 # row/variable/regression/work-order/portable/guard tests
-├── templates/                 # Artifact schemas + agent-work-order.yaml
+├── templates/                 # Artifact schemas + agent-work-order.yaml + components.yaml
 ├── knowledge-builtin/         # Built-in knowledge; portable/ = 273 field cases + rules.md
 ├── scripts/                   # merge_index.py / absorb_portable_knowledge.py
 ├── CHANGELOG.md / CHANGELOG_EN.md   # Release history (README no longer carries it)
@@ -100,7 +130,7 @@ RE-Framework/
 
 | Question | Read |
 |---|---|
-| Framework rules (iron rules/workflow/artifacts/knowledge/versioning) | [spec/engineering-framework-v2.md](spec/engineering-framework-v2.md) |
+| Framework rules (iron rules/workflow/artifacts/knowledge/versioning; **protocol v2.0**) | [spec/engineering-framework-v2.md](spec/engineering-framework-v2.md) |
 | DSH maintenance (install/self-check/preset/Desktop) | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | How a session starts and routes | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | Release history and version naming | [CHANGELOG_EN.md](CHANGELOG_EN.md) |
@@ -111,7 +141,7 @@ RE-Framework/
 
 - The **single source of truth** for skills is `dsh/skills/`; installed artifacts are regenerable. Re-run `install.ps1` after edits; never hand-edit `~/.dsh`.
 - Every change must pass all eight self-check sections; gates are fail-closed (unable to run counts as failure).
-- Versioning: release `X.Y.Z`, where `Z` is a FIX (no new spec file); the protocol version is separate (currently v1). Full rules and history: [CHANGELOG_EN.md](CHANGELOG_EN.md).
+- Versioning: release `X.Y.Z`, where `X` is the framework generation (currently 3) and `Z` is a FIX; the protocol version is separate (currently v2, `spec/engineering-framework-v2.md`; v1 is frozen). Full rules and history: [CHANGELOG_EN.md](CHANGELOG_EN.md).
 - **Design purpose**: the framework is built by minimal necessity — preset rows, gates, skills and docs keep only what has a reason to exist (host-preset parity is not a reason). That is a property of the framework's own design, not a working goal for users: a session still delivers in full against the spec and the given goal.
 
 ## License

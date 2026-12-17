@@ -21,7 +21,7 @@ whenToUse: 维护 RE-Framework 的 DSH 适配层（dsh/ 子树）时——任何
 6. **模板变量纪律（2026-10-10 事故教训）**：`cordis.patch.yml` 里 persona 的 `prefix`/`suffix` 等模板在**渲染期严格解析** `{{name}}`，只认 harness 当前注册的变量（DSH 0.2.x 起为 `provider` / `model`）；**`cwd` 已被上游删除**（工作目录见 `working-directory:current` 运行时上下文）。改模板后跑 `tests/audit_prompt_variables.mjs`（selfcheck 第 6 项）。
 7. **schema 门禁（2026-08-13 事故教训）**：`ctx.tools.register()` 不编译 parameters——必须传**编译后 JSON Schema**（`{type:'object', properties, required}`）；扁平 spec 投影给模型无顶层 type → 所有会话崩。install.ps1 复制插件前与 selfcheck 第 4 项都强制跑 `tests/check_plugin_schema.mjs`（fail closed）。
 8. **可见性现状（2026-08-15 用户拍板 + 2026-08-21 迁移）**：技能**用户级全局**（`~/.dsh/skills/ref-*`，任何会话按需加载）+ preset 内嵌双路径；工具**仅 re-framework preset**（3 个 ref_*：status/merge_index/init——manifest_validate/install 随 Reasonix 归档退役）；**无 global 工具组**——install.ps1 幂等清理 profile patch 残留（re-framework-tools-global insert 行）。
-9. **提交纪律**：提交前自检全绿；不自动 git 提交（仓库可能有未提交的人类改动，提交时机由人类决定）。
+9. **提交纪律**：提交前自检全绿；改动完成后**默认 commit + push**（2026-12-17 用户指示）；只提交本次改动的文件，不夹带工作区里未提交的无关改动。
 
 ## Anchorlaw 协议升级核对
 

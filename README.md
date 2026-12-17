@@ -5,6 +5,35 @@
 
 RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"固化成可执行流程：先读知识库 → 架构设计 → 勘探 → 分析 → 验证 → 独立审查 → 人类确认 → 归档。框架本身能维护自己：技能、preset、工具和自检都在同一个仓库里，任何改动都必须通过 fail-closed 门禁。
 
+## 3.0 有什么新东西
+
+**3.0.0（协议 v2，2026-12-17）是一次结构层大版本**，两件事：
+
+> 版本有两条线，别混：**发布版本 3.0.0**（框架世代 3）与**协议版本 v2.0**（`spec/engineering-framework-v2.md`）。协议号按结构性变化独立计数——协议 v1 对应 2.x 时代，本次结构性修订升到协议 v2；两者不同步。
+
+### 1. 执行模型回归：实现以 subagent 为主
+
+| 阶段 | 执行者 |
+|------|--------|
+| 实现（写码 / 重构） | **subagent 为主**：Worker 按 Work Order（组件范围 + 验收判据 + 可写范围）在自己的上下文里完成「写→编译→运行→调试→自检」 |
+| 验证 / 验收 | **主会话为主**：按预置验收判据独立编译 / 运行 / 对拍 |
+| 结构规划 | **主会话**：组件分解与结构规划（见下） |
+| 审查 | subagent（core-judge） |
+
+这**某种意义上是回归**：v2 初始设计里 Phase 2 的实现工作就是 worker subagent 做的；2026-08-08 的 `eeebff9` 因为当时宿主（Reasonix）的 subagent 沙箱没有 shell/编译闭环，把 swe 改成「主会话为主、subagent 仅隔离审查」——那是**当时宿主的取舍**，不是方法论结论。在 DSH 上 subagent 与主会话同预设同工具，能自己闭环编译/运行/调试，这个前提已经不存在。3.0 恢复 subagent 主实现，同时与 Anchorlaw §15.1/§15.3（Worker=模块实现，v0.10 起）对齐。小改（单文件/单函数）仍由主会话直接做。
+
+### 2. 面向组件（component-oriented）设计
+
+把「面向对象」的分解方式泛化成**面向组件**：**组件** = 模块内可独立命名、有职责、契约（`provides`/`requires`）与生命周期边界的结构单元；不绑定 class/继承，可以是类、结构体、数据对象、函数群、接口或协议状态机。
+
+```
+目标模块（§5.7）  →  组件（§5.9）  →  产物 / 代码 / 知识落点  →  Work Order  →  验收
+```
+
+- **正向工程（swe）**：组件图 = Anchorlaw stage 2 的 module breakdown，由主会话在 spec 批准后写。
+- **逆向工程（re-binary / re-code）**：组件图同样由主会话做（结构决策）；证据来自 subagent 的 class.yaml / 依赖图（re-classify / recode-classmap），原始数据的解读由 subagent 负责。
+- **机读**：`.artifacts/target-modules.yaml` 里每个 module 的 `components[]`（模板 `templates/components.yaml`）；字段 `id / kind / responsibility / invariants / provides / requires / lifecycle / evidence{status,refs} / artifact_dirs / work_orders / status`。`python scripts/target_modules.py <project> verify` 的 **G10** 做 fail-closed 校验。
+
 ## 它解决什么问题
 
 | 常见失效 | 框架的约束 |
@@ -20,7 +49,8 @@ RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"�
 ## 核心机制
 
 - **证据优先**：`@anchor.test` 必须有可追溯 source（trace/memory/probe）；静态推断只能进 `@anchor.idk`。
-- **角色隔离**：scout / worker / judge / fan-out 都是 subagent；主会话做**组件分解与结构规划**、验收与执行，不替代分析或自审。
+- **执行模型（3.0）**：实现（写码/重构）→ subagent 为主；验证/验收 → 主会话为主；主会话的常设职责是**组件分解与结构规划**。
+- **面向组件**：模块内拆组件（职责/契约/不变量/证据/产物落点），组件图机读到 `target-modules.yaml` 的 `components[]`（§5.9，G10 门禁）。
 - **强制触发链**：judge（确认前/重大转向/收尾）、scout（机制未明）、fan-out（≥2 互斥假设）、knowledge（结论落盘）——预置在计划里，执行只核对。
 - **目标模块化**：模块来自构建文件/RTTI/命名空间等证据；产物、代码、知识按目标模块归位，修正走 plan→apply→rollback。
 - **协作契约**：每次委派携带 Work Order（范围/交付/验收/停止条件），Lead 单写根索引，任务完成 ≠ 结论确认。
@@ -53,12 +83,12 @@ RE-Framework 已按 DSH Bundle 规范打包，仓库根 `package.json` 声明 `d
 # 源码安装（Plugin Hub 当前可用；需要 DSH >= 0.2.0）
 dsh plugin --profile web add github:unknowbug/RE-Framework
 
-# npm 安装（已发布 2.20.0；插件中心的展示需要 npm 包）
+# npm 安装（npm 上最新为 2.20.0；3.0.0 待 npm 账号恢复后发布）
 dsh plugin --profile web add @unknowerror/dsh-re-framework
 ```
 
 - **Plugin Hub 分类**：Skills & Agents（agent）→ 子智能体 / 技能包；不是 Development & Operations。
-- **兼容**：DSH `>=0.2.0 <0.3.0`；Desktop 与 CLI 同一 bundle；安装后重启并新开会话。
+- **兼容**：DSH `>=0.2.0 <0.4.0`；Desktop 与 CLI 同一 bundle；安装后重启并新开会话。
 - **权限**：工作区文件读写、subprocess（python 脚本）、subagent 工具；不发网络请求，不读取工作区外凭据。
 - **许可证**：MIT（见 [LICENSE](LICENSE)）。
 
@@ -77,7 +107,7 @@ RE-Framework/
 │   ├── cordis.patch.yml       # agent preset 声明（bundle patch 载体）
 │   ├── scripts/               # install / selfcheck / patch_layer / target_modules
 │   └── tests/                 # 行/变量/回归/工作单/便携索引/契约守卫测试
-├── templates/                 # 产物 schema + agent-work-order.yaml
+├── templates/                 # 产物 schema + agent-work-order.yaml + components.yaml
 ├── knowledge-builtin/         # 预置知识；portable/ = 273 条实战案例 + rules.md
 ├── scripts/                   # merge_index.py / absorb_portable_knowledge.py
 ├── CHANGELOG.md / CHANGELOG_EN.md   # 发布历史（README 不再承载）
@@ -100,7 +130,7 @@ RE-Framework/
 
 | 想知道 | 读 |
 |---|---|
-| 框架规范（铁律/工作流/产物/知识/版本） | [spec/engineering-framework-v2.md](spec/engineering-framework-v2.md) |
+| 框架规范（铁律/工作流/产物/知识/版本；**协议 v2.0**） | [spec/engineering-framework-v2.md](spec/engineering-framework-v2.md) |
 | DSH 维护规则（安装/自检/preset/Desktop） | [dsh/AGENTS.md](dsh/AGENTS.md) |
 | 会话怎么开始、怎么路由 | [dsh/SKILL-MAP.md](dsh/SKILL-MAP.md) |
 | 发布历史与版本命名 | [CHANGELOG.md](CHANGELOG.md) |
@@ -111,7 +141,7 @@ RE-Framework/
 
 - 技能**单一事实源**是 `dsh/skills/`；安装产物一律可再生，改完跑 `install.ps1`，不要手改 `~/.dsh`。
 - 任何改动必须八段全绿：**Linux/macOS 跑 `bash dsh/scripts/selfcheck.sh`，Windows 跑 `pwsh dsh/scripts/selfcheck.ps1`**（同一批门禁脚本）；门禁 fail-closed，不可执行按失败处理。
-- 版本：发布版 `X.Y.Z`，`Z` = FIX（不产生新 spec 文件）；协议版本独立（当前 v1）。完整规则与历史见 [CHANGELOG.md](CHANGELOG.md)。
+- 版本：发布版 `X.Y.Z`，`X` = 框架世代（当前 3），`Z` = FIX；协议版本独立（当前 v2，`spec/engineering-framework-v2.md`；v1 已冻结）。完整规则与历史见 [CHANGELOG.md](CHANGELOG.md)。
 - **设计目的**：本框架按最小必要功能构建——preset 行、门禁、技能、文档只保留有存在理由的部分（与上游 preset 对齐不算理由）。这是**框架自身的设计性质**，不是使用者的工作目标：会话仍按 spec 与给定目标全量交付。
 
 ## License
