@@ -265,7 +265,7 @@ Phase 3: 审查（judge 角色，subagent）
 
 规则：
 - **逆向任务**：分析/解读/审查/代码交付 → subagent（scout/worker/judge）；编译/回归/工具采集/崩溃调试/git/签核 → 主会话（只执行不解读）。
-- **编程任务**：写码/重构/编译/运行/调试/验证 → 主会话直接闭环；subagent 仅用于隔离审查（如独立 code review），**不派 subagent 做核心写码/迭代**。
+- **编程任务（仅 swe 模块）**：写码/重构/编译/运行/调试/验证 → 主会话直接闭环；subagent 仅用于隔离审查（如独立 code review），**不派 subagent 做核心写码/迭代**。**这条只约束 swe**：re-binary / re-code（逆向）与 core-judge（审查）是 subagent 主线（见上表），不受此限。
 - **混合任务**（如"逆向 API 并复刻其行为"）：按子任务类型分别路由——逆向部分 subagent，编程部分主会话。
 
 **与 Anchorlaw v0.28.6 的两域对齐**：Anchorlaw 将 "programming is constructive" 收窄到 input-contract 域（§11 audit 注册），**逆向工程明确协议域外**（探索型、验证无界），两模式互补。本框架的执行模式路由与两域结构**同构**：

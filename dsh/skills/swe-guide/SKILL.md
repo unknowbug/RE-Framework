@@ -24,7 +24,7 @@ whenToUse: 任务是编程类（编写/修改/审查代码、协议设计、常�
 **编程任务 = 主会话直接闭环**（spec §4.1/§4.2）：
 
 - 写码 / 重构 / 编译 / 运行 / 调试 / 验证全部在**主会话**内直接执行——工程迭代（改→编译→跑→修）需要即时闭环，隔离执行会阻断迭代（实战项目实证：SearchTree 移植在 subagent 沙箱无编译环境，3 版全崩）。
-- **不派 subagent 做核心写码/迭代**；subagent 仅用于隔离审查（独立 code review、独立验证）。
+- **不派 subagent 做核心写码/迭代**；subagent 仅用于隔离审查（独立 code review、独立验证）。**本模块（swe）专属**——逆向（re-binary / re-code）与审查（core-judge）走 subagent 主线，不受此限。
 - 与逆向路径相反：逆向是「subagent 分析 + 主会话只执行不解读」，编程是「主会话全流程 + subagent 可选审查」。
 
 ### 语言支持（Anchorlaw v0.27 起）
