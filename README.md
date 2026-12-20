@@ -90,7 +90,7 @@ dsh plugin --profile web add @unknowerror/dsh-re-framework
 - **Plugin Hub 分类**：Skills & Agents（agent）→ 子智能体 / 技能包；不是 Development & Operations。
 - **兼容**：DSH `>=0.2.0 <0.4.0`；Desktop 与 CLI 同一 bundle；安装后重启并新开会话。
 - **权限**：工作区文件读写、subprocess（python 脚本）、subagent 工具；不发网络请求，不读取工作区外凭据。
-- **许可证**：MIT（见 [LICENSE](LICENSE)）。
+- **许可证**：MITNC-1.0（MIT + NO CLAUDE，排除 Anthropic PBC 及其关联方；见 [LICENSE](LICENSE)）。
 
 ## 架构
 
@@ -98,7 +98,7 @@ dsh plugin --profile web add @unknowerror/dsh-re-framework
 RE-Framework/
 ├── AGENTS.md                  # DSH-first 索引（自动加载入口）
 ├── package.json               # DSH bundle 入口（Plugin Hub / npm 打包）
-├── LICENSE                    # MIT
+├── LICENSE                    # MITNC-1.0
 ├── spec/                      # 框架协议（§1-§9；§4.6 协作契约、§5.7 目标模块、§5.8 等价性阶梯、§5.9 组件图）
 ├── dsh/                       # DSH 宿主适配层（唯一维护区）
 │   ├── skills/                # 17 个 ref-* 技能（单一事实源）
@@ -146,7 +146,7 @@ RE-Framework/
 
 ## License
 
-MIT。见 [LICENSE](LICENSE)。
+MITNC-1.0 (MIT + NO CLAUDE, SPDX: LicenseRef-MITNC-1.0) with Addendum A. MIT-style terms for everyone except Anthropic, PBC and its Affiliates. See [LICENSE](LICENSE).
 
 ## 归档
 

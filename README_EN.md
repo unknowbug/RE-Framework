@@ -90,7 +90,7 @@ dsh plugin --profile web add @unknowerror/dsh-re-framework
 - **Plugin Hub category**: Skills & Agents (agent) → subagents / skill packs; not Development & Operations.
 - **Compatibility**: DSH `>=0.2.0 <0.4.0`; the same bundle works in Desktop and CLI; restart and open a new session after install.
 - **Permissions**: workspace file read/write, subprocess (python scripts), subagent tools; no network requests, no credentials outside the workspace.
-- **License**: MIT (see [LICENSE](LICENSE)).
+- **License**: MITNC-1.0 (MIT + NO CLAUDE; see [LICENSE](LICENSE)).
 
 ## Architecture
 
@@ -98,7 +98,7 @@ dsh plugin --profile web add @unknowerror/dsh-re-framework
 RE-Framework/
 ├── AGENTS.md                  # DSH-first index (auto-loaded entry)
 ├── package.json               # DSH bundle entry (Plugin Hub / npm packaging)
-├── LICENSE                    # MIT
+├── LICENSE                    # MITNC-1.0
 ├── spec/                      # Framework protocol (§1-§9; §4.6 contract, §5.7 modules, §5.8 evidence ladder, §5.9 component map)
 ├── dsh/                       # DSH host adaptation (the only maintained area)
 │   ├── skills/                # 17 ref-* skills (single source of truth)
@@ -146,7 +146,7 @@ RE-Framework/
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MITNC-1.0 (MIT + NO CLAUDE, SPDX: LicenseRef-MITNC-1.0) with Addendum A. See [LICENSE](LICENSE).
 
 ## Archive
 

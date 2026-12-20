@@ -20,7 +20,7 @@
   "engines": {
     "dsh": ">=0.2.0 <0.4.0"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
