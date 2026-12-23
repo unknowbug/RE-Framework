@@ -1,7 +1,7 @@
 # RE-Framework v3
 
 > **逆向工程 + 编程的通用工程方法论框架**，DeepSeek Harness（DSH）是唯一维护宿主。
-> 验证语义引用 [Anchorlaw Protocol v1.0.0](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
+> 验证语义引用 [Anchorlaw Protocol v1.0.1](https://github.com/unknowbug/anchorlaw)（协议引用，不复制实现）。
 
 RE-Framework 不是一组提示词，而是把"证据驱动的分析与实现"固化成可执行流程：先读知识库 → 架构设计 → 勘探 → 分析 → 验证 → 独立审查 → 人类确认 → 归档。框架本身能维护自己：技能、preset、工具和自检都在同一个仓库里，任何改动都必须通过 fail-closed 门禁。
 
@@ -88,7 +88,7 @@ dsh plugin --profile web add @unknowerror/dsh-re-framework
 ```
 
 - **Plugin Hub 分类**：Skills & Agents（agent）→ 子智能体 / 技能包；不是 Development & Operations。
-- **兼容**：DSH `>=0.2.0 <0.4.0`；Desktop 与 CLI 同一 bundle；安装后重启并新开会话。
+- **兼容**：DSH `>=0.2.0 <0.5.0`；Desktop 与 CLI 同一 bundle；安装后重启并新开会话。
 - **权限**：工作区文件读写、subprocess（python 脚本）、subagent 工具；不发网络请求，不读取工作区外凭据。
 - **许可证**：MITNC-1.0（MIT + NO CLAUDE，排除 Anthropic PBC 及其关联方；见 [LICENSE](LICENSE)）。
 

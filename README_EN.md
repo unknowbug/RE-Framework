@@ -1,7 +1,7 @@
 # RE-Framework v3
 
 > **A general engineering methodology framework for reverse engineering + programming.** DeepSeek Harness (DSH) is its only maintained host.
-> Verification semantics reference [Anchorlaw Protocol v1.0.0](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
+> Verification semantics reference [Anchorlaw Protocol v1.0.1](https://github.com/unknowbug/anchorlaw) (protocol reference; no implementation copied).
 
 RE-Framework is not a prompt collection. It turns evidence-driven analysis and implementation into an executable flow: read the knowledge base → design the architecture → scout → analyze → verify → independent review → human confirmation → archive. The framework maintains itself: skills, preset, tools and self-checks live in this one repository, and every change must pass fail-closed gates.
 
@@ -88,7 +88,7 @@ dsh plugin --profile web add @unknowerror/dsh-re-framework
 ```
 
 - **Plugin Hub category**: Skills & Agents (agent) → subagents / skill packs; not Development & Operations.
-- **Compatibility**: DSH `>=0.2.0 <0.4.0`; the same bundle works in Desktop and CLI; restart and open a new session after install.
+- **Compatibility**: DSH `>=0.2.0 <0.5.0`; the same bundle works in Desktop and CLI; restart and open a new session after install.
 - **Permissions**: workspace file read/write, subprocess (python scripts), subagent tools; no network requests, no credentials outside the workspace.
 - **License**: MITNC-1.0 (MIT + NO CLAUDE; see [LICENSE](LICENSE)).
 

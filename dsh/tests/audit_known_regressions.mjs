@@ -32,8 +32,8 @@ const GUARDS = [
   // ── DSH 上游漂移（2026-09-09 / 10-10 / 10-17 / 10-24）──────────────────
   { id: 'backgroundMode-key', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'backgroundMode',
     why: '2026-10-17 dsh-tool-subagent 已移除该键；Schemastery 静默忽略 → 死配置' },
-  { id: 'engines-dsh-declared', kind: 'present', file: 'dsh/package.json', needle: '">=0.2.0 <0.4.0"',
-    why: '兼容性必须由 engines.dsh fail-closed 判定；2026-12-12 起区间放宽到 <0.4.0 —— <0.3.0 只靠 prerelease 语义放过 0.3.0-alpha.x，0.3.0 稳定版会被整包拒绝' },
+  { id: 'engines-dsh-declared', kind: 'present', file: 'dsh/package.json', needle: '">=0.2.0 <0.5.0"',
+    why: '兼容性必须由 engines.dsh fail-closed 判定；2026-12-23 起区间放宽到 <0.5.0（0.4.0-alpha.1 验过；<0.4.0 只靠 prerelease 放过 alpha，0.4 稳定版会被整包拒绝）' },
   { id: 'minimal-rows-time-context', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-time-context'",
     why: '2026-12-12 最小必要判定：0 个工具、只注入时间上下文，服务于 Anchorlaw §5.3 staleness 与版本/CVE 时间线——方法论能力，保留' },
   { id: 'minimal-rows-no-schedule', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-schedule'",
