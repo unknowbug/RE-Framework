@@ -126,8 +126,9 @@
             config:
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
-                # 0.4.0-alpha.1+：可设 config.includeFailedToolCalls: true（把 isError 工具结果也纳入 checkpoint 引用）；
-                # 当前运行宿主仍是 0.3.0-rc.4（compaction-basic 对未知键抛错）→ 等宿主升级后再启用。
+                # 0.4.0-alpha.1+：把 isError 的工具结果也纳入 checkpoint 的 <recent-messages> 引用（RE 的编译/测试失败是证据）。
+                config:
+                  includeFailedToolCalls: true
 
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
