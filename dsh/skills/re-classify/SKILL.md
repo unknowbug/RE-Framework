@@ -15,6 +15,11 @@ whenToUse: 二进制逆向需还原类/继承/vtable 结构时（RTTI/vtable/聚
 
 二进制逆向中需要还原类结构（继承图、vtable、成员布局、方法归属）。
 
+## 默认执行点（推荐，非强制）
+
+- **zword 优先**：`read_class`（C++ 类与 vtable）/ `metadata`（ObjC/Swift classes）/ `named_by` 与 `name_inferred_from` 的区分（RTTI/symbol 观察 vs 推断名）——直接喂给组件图 evidence。
+- 不可用/不支持 → 回落 Ghidra/IDA（RTTI / vtable 手工流程照旧）。
+
 ## 优先级（依次递减）
 
 1. **RTTI 优先**: 搜索 `??_R0?AV` / `??_7` / `.rdata` 中的 type_info。有 RTTI → 整套继承图、类名、虚函数表直接拿到，无需后续步骤。

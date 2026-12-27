@@ -62,6 +62,25 @@ knowledge/
 - **条目 front-matter 必填** `signature / verdict / lesson / status`（缺任一项 → 守卫 `REF_KB_FRONTMATTER` 拒绝写入，且 judge 无法在索引层审查）。错误账本仍按 `errors/error-<NNN>-<slug>.md` 平铺（错误优先，不按模块切碎）。
 - **模块边界变更**（split/merge/rename）时，知识目录随地图迁移；迁移由 `target_modules.py plan` 记录，原文不重写，被合并条目用 supersession 回指。
 
+## 并发写入（一条一小文件 · 单写者 · content_id，2026-12-27）
+
+- **一条 = 一个小文件**：`discovered/<module>/<topic>/<kind>-<slug>.md`（`kind ∈ error|pattern|fingerprint|idiom|tool`）；不再往大文件（如 `workflow-patterns.md`）里追加。
+- **单写者**：subagent 只交 `index-entry.yaml` 片段（含 `path`/`title`/`one-liner`/`status`）；**根 INDEX 与合并只由 Lead 写**（`ref_merge_index` 批量合并）。
+- **`content_id`**：条目 front-matter 加 `content_id`（canonical sha256，去掉空白/顺序归一）——同内容同 id → 合并而非翻倍；resume 判“已存在”。
+- 并发推函数/多 worker：一次交 N 条片段 → Lead 合并一次落盘（不是 N 次写）。
+
+## 分层 INDEX（极薄 · 可重建，2026-12-27）
+
+- 每层（**仅多条目层**）放 `INDEX.md`：每行「路径 + 一句话 + 状态」；**只索引、不复制内容**；不索引子层（子层自带 INDEX）。
+- 入口层 `knowledge/INDEX.md` 保留「直达最常用条目」；**未走完各层不得下“不存在”结论**（absence is not proof，spec §1.3）。
+- **INDEX 是视图**：可由条目 front-matter 重建（`scripts/rebuild_index.py`）——防止“忘了更新”。
+- 另见 spec §6。
+
+## 工具/引擎知识（`knowledge-builtin/tools/`，2026-12-27）
+
+- 跨项目工具条目（如 `zword.md`、`rea.md`）：推荐用 / 接口语义 / 自报评估与边界 / 回退；**推荐面不改工作层**。
+- **来源标注**：工具/性能评估必须标 `source: 工具自报 | 实测` 与「适用范围」（机器/单核/版本）；自报不得写 VERIFIED。
+
 ## 内置实战知识库（`knowledge-builtin/portable/`，2026-11-17）
 
 `knowledge-builtin/portable/` 是**跨项目实战案例库**（CoreSwap A 类，273 条 / 8 卷），不是项目知识库：

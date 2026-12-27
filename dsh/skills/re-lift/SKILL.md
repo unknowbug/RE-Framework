@@ -11,6 +11,12 @@ whenToUse: 二进制逆向需高精度还原函数/方法时（汇编→C++ 六�
 > Layer: L2 (Action) — 执行动作
 > Execution: subprocess（隔离）
 
+## 默认执行点（推荐，非强制）
+
+- **zword 优先**（`knowledge-builtin/tools/zword.md`）：`decompile`/`read_decompilation`/`instructions_at`/`decompile_rows`；`complete/partial` + `ir_status`/`graph` status 与置信度正交（spec §5.11 `coverage`）。
+- 反编译产物要能被**对拍**（重编译+跑，agree/disagree 计数）——这是 zword 的 1229/1600 抽样给我们的首选证据形态。
+- 不可用/不支持 → 回落 Ghidra/IDA；证据 source 纪律不变。
+
 ## 触发场景
 
 二进制逆向中需要高精度还原某函数/方法（不允许直接把 F5 反编译输出当答案时）。
