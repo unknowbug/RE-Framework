@@ -25,7 +25,7 @@ whenToUse: 维护 RE-Framework 的 DSH 适配层（dsh/ 子树）时——任何
 
 ## Anchorlaw 协议升级核对
 
-- Anchorlaw 协议引用版本（当前基线 **v1.0.1** = protocol v1.0 + 1.0.1［2026-12-23 FIX：接受 DSH 0.4.x、许可证改 MITNC-1.0+Addendum A］，`git grep 'v[0-9]\.[0-9]'` 核对）或 `spec/engineering-framework-v2.md` 变更后：
+- Anchorlaw 协议引用版本（当前基线 **v1.0.2** = protocol v1.0 + 1.0.2［2026-12-29 FIX：检查 DSH 0.4.1-alpha.1；preset 钉 tool-registry-native 根］或 `spec/engineering-framework-v2.md` 变更后：
   1. 对照 Anchorlaw changelog 核对 spec §3 同步契约（条款保留/版本基线/同源双写）；
   2. 更新 `dsh/SYNC.md`（来源 commit/时间/差异）；
   3. 若涉及技能正文语义：直接改 `dsh/skills/` 对应技能，并在 `tests/test_manifest.py` 的 ADAPT/EXPECTED 中同步（改名/新增时）；

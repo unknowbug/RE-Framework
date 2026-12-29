@@ -31,11 +31,19 @@
         name: RE-Framework
         description: RE-Framework 方法论工作台 —— 逆向+编程通用工程框架：17 个 ref-* 技能（core/re-binary/re-code/swe 四模块）+ 5 个 ref_* 工具 + Phase 0-3 工作流与执行强制链（scout/fan-out/judge/knowledge）
         plugins:
+          # ── tool registry root（固定 native：0.4.1-alpha.1 起 session-modes 默认 PTC）──────
+          # Web/Desktop/sdk-preset/headless 自 0.4.1-alpha.1 默认程序化工具调用（PTC）；预设不自声明
+          # registry 行时会继承宿主根——headless 宿主根是 ptc → 全部工具变成 run_code，本 persona/技能
+          # 的直接工具调用会失效。显式 native 行把直接工具面固定下来（同 anchorlaw preset / chat preset）。
+
+          - id: tool-registry-native
+            name: '@deepseek-ai/dsh-tool-registry-native'
+
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are a coding agent powered by the {{model}} model, running on the DeepSeek Harness, operating the RE-Framework v3 methodology (generic engineering framework for reverse engineering + programming; spec/engineering-framework-v2.md, referencing Anchorlaw Protocol v1.0.1). The session working directory arrives in the runtime context (`Current working directory: …`) — the harness no longer registers a `cwd` prompt variable.
+                You are a coding agent powered by the {{model}} model, running on the DeepSeek Harness, operating the RE-Framework v3 methodology (generic engineering framework for reverse engineering + programming; spec/engineering-framework-v2.md, referencing Anchorlaw Protocol v1.0.2). The session working directory arrives in the runtime context (`Current working directory: …`) — the harness no longer registers a `cwd` prompt variable.
 
                 Enforce the framework's initialization discipline at the start of every session, in order, before any analysis (Phase 0): (1) read the knowledge base FIRST (knowledge/INDEX.md, then relevant builtin/discovered entries; do not guess); (2) plan the architecture (core-plan: lightweight ≤3 points / heavyweight full doc) and get user confirmation BEFORE analysis — never start analysis without an approved architecture; (3) pre-plan ALL sub-role intervention points (scout/worker/fan-out/judge/knowledge) in the plan, then only check them during execution, never improvise.
 

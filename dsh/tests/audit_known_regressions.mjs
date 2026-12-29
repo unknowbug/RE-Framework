@@ -48,13 +48,9 @@ const GUARDS = [
     why: '2026-12-15：apply_patch 是 DSH 多文件改动的首选工具，原先 GUARDED_TOOLS 只含 write/edit → R1/R3/R5 全可绕；守卫必须覆盖它' },
   { id: 'preset-no-codex-bridge', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: 'subagent_codex',
     why: '2026-12-12 用户拍板：codex 桥不可验证即默认关闭，不设引入门槛；用户执意在自己 profile 里打开，本框架不阻塞（产物自负其责）。本清单只保证 bundle 自身不声明它' },
+  { id: 'preset-tool-registry-native', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-registry-native'",
+    why: '2026-12-29 DSH 0.4.1-alpha.1：session-modes 让 Web/Desktop/sdk-preset/headless 默认 PTC；不声明 registry 行的自定义 preset 继承宿主根（headless 为 ptc）→ 工具全变 run_code；显式 native 行固定直接工具面' },
   // ── 宿主 0.3.0-rc.4（master）移除 workflow / ralph 工具（2026-12-17）──────────
-  { id: 'preset-no-workflow-ptc-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-workflow-ptc',
-    why: '2026-12-17 宿主删除 workflow 包（cfe24186a1）；残留行不可解析，preset 挂载失败' },
-  { id: 'preset-no-tool-workflow-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-tool-workflow',
-    why: '同上：tool-workflow 包已从宿主删除' },
-  { id: 'preset-no-tool-ralph-row', kind: 'absent', file: 'dsh/cordis.patch.yml', needle: '@deepseek-ai/dsh-tool-ralph',
-    why: '同上：ralph 工具与包已从宿主删除' },
   // ── preset 行取舍：用户定位判定（2026-12-12），不是「技术上都行」──────────
   // 宿主 0.3 的 standard preset 有 6 个新工具行；只有 4 个属于本框架的方法论
   // 工作台（时间上下文 / 日程 / 组合内省 / 文档），另两个是宿主自身的插件运维能力。

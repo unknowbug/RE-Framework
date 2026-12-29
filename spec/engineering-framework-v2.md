@@ -161,7 +161,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 
 ## 3. Anchorlaw 四接口面引用
 
-本框架的验证/执行/集成语义**不自行维护**，全部引用 [Anchorlaw Protocol v1.0.1](https://github.com/unknowbug/anchorlaw)（MITNC-1.0 + Addendum A，SPDX: LicenseRef-MITNC-1.0〔MIT 条款 + 排除 Anthropic〕；protocol spec v1.0 + 2026-12-23 的 1.0.1），保持单一事实源：
+本框架的验证/执行/集成语义**不自行维护**，全部引用 [Anchorlaw Protocol v1.0.2](https://github.com/unknowbug/anchorlaw)（MITNC-1.0 + Addendum A，SPDX: LicenseRef-MITNC-1.0〔MIT 条款 + 排除 Anthropic〕；protocol spec v1.0 + 2026-12-23 的 1.0.1），保持单一事实源：
 
 | 接口面 | Anchorlaw 章节 | 本框架的使用方式 |
 |--------|---------------|-----------------|
@@ -171,7 +171,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 | **Host（宿主）** | §16 Host Integration Contract | AGENTS.md 作为宿主集成点：触发表注册、confirm hook（confirmed 仅人类授予）、产物契约（落盘 + 索引更新）；hosts 自供执行者（本框架用 core.worker/core.judge）；**input-contract 确认标准（v0.14 泛化，§16.1）**——协议中立：input contract 仅在**语义收敛**后算 confirmed（v0.13 的 RE handover 表述已泛化为 semantic convergence，不再点名 RE framework）；**输入契约分层（v0.14）**：契约 = 需求 + 技术约束规范（facts），架构设计在流水线 stage 1 产出；三协议（requirements / Anchorlaw / RE）独立可操作 |
 
 **与 Anchorlaw 的版本同步契约**：本框架对 Anchorlaw 为**协议引用**（单一事实源），升级时对照其 changelog 核对引用条款：
-- 当前引用基线：**Anchorlaw v1.0.1**（protocol v1.0 未变 + 1.0.1 FIX；2026-12-23：接受 DSH 0.4.x（`engines.dsh` 放宽 `>=0.2.0 <0.5.0`）、preset 对齐 standard、许可证改为 MITNC-1.0 + Addendum A）
+- 当前引用基线：**Anchorlaw v1.0.2**（protocol v1.0 未变 + 1.0.2 FIX；2026-12-29：检查 DSH `0.4.1-alpha.1`；`session-modes` 默认 PTC → anchorlaw preset 显式钉 `tool-registry-native` 根）
 - 已知同源双写：本框架 §4.5 执行强制链 ↔ Anchorlaw §15.4 judge institutionalization（同一批实战反馈双侧落地）——升级 Anchorlaw 时须对照其 changelog 同步核对
 - 已知同源双写（v0.17 新增）：v0.17 变更触发点含「§12 challenge（Reasonix/Go audit）」——parse-error 分类修正 + 注释类语言降级声明由 RE 生态反馈回流协议；升级核对时关注此类回流
 - v0.16/v0.17 引用条款核对（2026-08-14）：§5/§9/§12/§13/§14/§15/§16 全部保留，无语义冲突；v0.16 = Go/Java 注释类语言注册 + Rust 明确不支持（设计决策）；v0.17 = parse-error 工具级标记（INFO，非 P1-P6）+ 注释类语言（C++/Go/Java）仅注解提取、P1-P6 不映射 + P7-P10 可靠性风险模式（LIFECYCLE/STATE_MACHINE/PATH-COORDINATION/COMPLEXITY，语言无关定义，Level 1 不要求）
@@ -209,6 +209,7 @@ AGENTS.md 在任务开始时运行**探测器**，按以下决策树只加载匹
 - v1.0.0 引用条款核对（2026-12-17，Anchorlaw commits `191d1c7`/`da02718`/`6ff050f`/`5c334c2`/`b69f8ac`）：**结构性大版本（v0.28 → v1.0）**。逐节 diff：§1–§7、§9、§12–§14 **未变**；§15.1–§15.6 文本未变；仅 §8 Maturity（+3 行）、§10 Versioning（当前版本 v1.0）、§11 audit（+3 行）、§15（新增 **§15.7 Self-loop Execution Profile**、**§15.8 Design-Rationale Audit**、**§15.9 Failure-Impact Assessment**）、§16.1（+可选 Autonomy capability 行）有变化。核心三定律 / anchor 语义 / 扫描模式 / §15.4 权威结构不变。**本框架采纳**：§15.8 轻量映射（§5.10：组件 boundaries / scope_paths / rationale / rationale_digest + deviation record + judge 机械观测）；**§15.7 暂缓**（RE 与 Anchorlaw 的循环边界不同，保留会话内循环 + §9.4 证据饱和 retry cap）；§15.9 不采纳（可选）。**§15.8 digest 只用于构造域（swe）**：正向 spec 批准后可冻结；逆向域（re-binary/re-code）不填——组件结构随证据演化，不能预知。
 - v1.0.1 引用条款核对（2026-12-23，Anchorlaw commits `93b1295`/`07036b3`）：**FIX 释放，protocol v1.0 未变**。① 许可证 MIT → **MITNC-1.0 + Addendum A**（`LicenseRef-MITNC-1.0`：MIT 条款 + 排除 Anthropic PBC 及其关联方）；② `engines.dsh` 放宽 `>=0.2.0 <0.5.0`（接受 DSH 0.4.x；0.4.0-alpha.1 检查通过）；③ anchorlaw preset 对齐 standard（interrupt:false、modelSelection/modelDiscovery、fetch:true）。本框架同步：引用基线 v1.0.0 → v1.0.1、许可证说明、`engines.dsh` 放宽到 `<0.5.0`。
 - v1.1 草稿评估（2026-12-27，Anchorlaw commits `113b4a7`/`0863c02`/`255b262`，标 `feat(1.1)` / `docs(1.1)`）：**协议 spec 未变（`spec/` 无改动，protocol 仍 v1.0；`dsh/package.json` 仍 1.0.1）**——是在**参考实现** `anchorlaw/anchors.py` 里先落「载体强度 / 可复现 / 变异锚」三处草稿：`strength ∈ {exhaustive, bounded, sampled, trace, unit}`（sampled/bounded 无 seed/replay 记 `unreproducible` 并降级 `degrading`）、`seed/trials/replay`、`mutant`（绿锚点在实现被变异后仍须失败，否则「mutation not caught」）；+88 行实现、+103 行测试。**本框架暂不引用**（无规范条款可引）；记为「候选」：若协议 v1.1 定版，`@anchor.test` 可加可选 `strength` / `seed` / `mutant` 字段（对我们的 eq-ladder「E1/E2/E3」与降级声明是一处自然补强）。
+- v1.0.2 引用条款核对（2026-12-29，Anchorlaw commit `9f8193a`）：**FIX 释放，protocol v1.0 未变**。① 检查 DSH `0.4.1-alpha.1`（`feb0b02701`）；`session-modes` 破坏性默认变更——Web/Desktop/sdk-preset/headless 默认程序化工具调用（PTC），自定义 preset 不声明 registry 行会继承宿主根（headless 为 ptc → 全部工具变 run_code）；② anchorlaw preset 显式钉 `tool-registry-native` 根（`@deepseek-ai/dsh-tool-registry-native`）；新增回归守卫 `preset-tool-registry-native-row`。**本框架同步**：preset 加同款 `tool-registry-native` 行（3.2.1），守卫 `preset-tool-registry-native`。
 - 检查动作（§14.7 引用完整性的本框架实例）：Anchorlaw 发新版本后，重新 `git grep 'v0\.[0-9]'` 本仓库，核对**版本时效 / 条款号是否仍存在 / anchor 是否可解析**（可判定层）；**语义兼容性不机械尝试**（不可判定），**历史归档不改写**
 - 复核记录（2026-08-14，Anchorlaw HEAD `4931a1c`）：协议仍 **v0.17**（无新协议版本，基线不变）；HEAD 新增提交均为 dsh 适配层演进——`project-level install mode`（`-Project` 参数，Reasonix 式项目级技能部署到 `<dir>/.dsh/skills/`，借鉴本框架部署思路）+ `anchor.maintain` 正文修正（移除易变测试计数，不在本框架 swe 路由表内）——均不影响本框架引用条款
 
@@ -276,7 +277,7 @@ Phase 3: 审查（judge 角色，subagent）
 - **编程任务**：实现（写码/重构）→ subagent（每个 Worker 一份 Work Order：组件范围 + 验收判据 + 可写范围）；验证/验收 → 主会话（按判据独立执行）。小改（单文件、单函数）主会话可直接完成——委派开销大于收益时默认主会话做。
 - **混合任务**（如"逆向 API 并复刻其行为"）：按子任务类型分别路由。
 
-**与 Anchorlaw v1.0.1 对齐**：Anchorlaw §15.1（v0.10 起）把编程定义为 Judge 驱动流水线——主会话持验收判据、派发 Scout/Worker 并裁决；§15.3 明确模块实现以 subprocess 运行（"the v0.8 principle … is superseded in v0.10 by the Judge-driven pipeline"）。本框架与之对齐：
+**与 Anchorlaw v1.0.2 对齐**：Anchorlaw §15.1（v0.10 起）把编程定义为 Judge 驱动流水线——主会话持验收判据、派发 Scout/Worker 并裁决；§15.3 明确模块实现以 subprocess 运行（"the v0.8 principle … is superseded in v0.10 by the Judge-driven pipeline"）。本框架与之对齐：
 - **构造域（swe）**：input contract → implementation spec（Anchorlaw stage 1，Scout 起草、Judge 批准）→ **组件图 = stage 2 的 module breakdown（主会话，§5.9）** → Workers 按组件实现 → 主会话验收 / judge 审查。
 - **探索域（re-binary / re-code）**：Anchorlaw 域外（§15.1 域收窄）——由本框架自理：subagent 勘探/分析，主会话做组件分解与结构决策（§4.2）并执行环境敏感命令；探索收敛后按 §16.1 input-contract 确认标准产出 confirmed input contract。
 - 本框架在 §5.10 以**轻量映射**采纳 Anchorlaw v1.0 **§15.8**（组件设计理由 + 偏离披露，仅构造域 digest 冻结）；**§15.7** 自循环执行档暂缓（保留会话内循环 + §9.4 证据饱和 retry cap）；§15.9 不采纳。
