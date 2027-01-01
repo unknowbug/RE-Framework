@@ -50,6 +50,8 @@ const GUARDS = [
     why: '2026-12-12 用户拍板：codex 桥不可验证即默认关闭，不设引入门槛；用户执意在自己 profile 里打开，本框架不阻塞（产物自负其责）。本清单只保证 bundle 自身不声明它' },
   { id: 'preset-tool-registry-native', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-registry-native'",
     why: '2026-12-29 DSH 0.4.1-alpha.1：session-modes 让 Web/Desktop/sdk-preset/headless 默认 PTC；不声明 registry 行的自定义 preset 继承宿主根（headless 为 ptc）→ 工具全变 run_code；显式 native 行固定直接工具面' },
+  { id: 'preset-tool-cua', kind: 'present', file: 'dsh/cordis.patch.yml', needle: "'@deepseek-ai/dsh-tool-cua'",
+    why: '2027-01-01 DSH 3563c0d4a6（2026-12-29，alpha.1/alpha.2 均在）：CUA 工具由宿主全局注册改为每个 Agent preset 自挂 tool-cua 行；官方 standard/ptc 均有，漏抄则 RE-Framework 会话丢失 CUA 工具面（native 根用 exposedTool: cua_run_code）' },
   // ── 宿主 0.3.0-rc.4（master）移除 workflow / ralph 工具（2026-12-17）──────────
   // ── preset 行取舍：用户定位判定（2026-12-12），不是「技术上都行」──────────
   // 宿主 0.3 的 standard preset 有 6 个新工具行；只有 4 个属于本框架的方法论
